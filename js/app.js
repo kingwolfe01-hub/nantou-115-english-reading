@@ -1,5 +1,5 @@
 // =========================================================
-// 南投縣 115 學年度國小英語朗讀比賽｜核心互動邏輯引擎（精簡正式版）
+// 南投縣 115 學年度國小英語朗讀比賽｜核心互動邏輯引擎（整句逐句高亮移動版）
 // =========================================================
 
 const STORIES = window.STORIES_DATA || [];
@@ -10,12 +10,11 @@ let speechRate = 1.0;
 let showChinese = true;
 let isPlayingFullStory = false;
 
-// 複用單一 Audio 實例以通過手機與 iPad 瀏覽器的自動播放限制
 const sharedAudio = new Audio();
 sharedAudio.setAttribute("playsinline", "");
 let currentOnEnded = null;
+let lastActiveSentIdx = -1;
 
-// 錄音與分享狀態變數
 let mediaRecorder = null;
 let audioChunks = [];
 let recordedBlob = null;
@@ -26,12 +25,82 @@ let recordedSceneIdx = 0;
 let isRecording = false;
 
 sharedAudio.addEventListener("ended", () => {
+  clearSentenceHighlight();
   if (currentOnEnded) {
     const cb = currentOnEnded;
     currentOnEnded = null;
     cb();
   }
 });
+
+// 監聽音訊播放進度，進行整句逐句高亮移動與閱讀框自動平滑捲動
+sharedAudio.addEventListener("timeupdate", () => {
+  if (!sharedAudio.paused && !sharedAudio.ended) {
+    updateSentenceSync();
+  }
+});
+
+function clearSentenceHighlight() {
+  lastActiveSentIdx = -1;
+  document.querySelectorAll(".sentence-line.active").forEach(el => {
+    el.classList.remove("active");
+  });
+}
+
+function updateSentenceSync() {
+  const story = STORIES[currentStoryIdx];
+  if (!story) return;
+  const scene = story.scenes[currentSceneIdx];
+  const sentences = scene.sentences || [];
+  if (!sentences.length) return;
+
+  const currentTime = sharedAudio.currentTime;
+  const actualDuration = sharedAudio.duration;
+  const estimatedTotal = sentences[sentences.length - 1].end + 0.35;
+
+  // 若實際 MP3 長度已載入，自動等比例縮放時間軸，確保從第一句到最後一句精準對齊
+  const scale = (actualDuration && isFinite(actualDuration) && actualDuration > 0)
+    ? (actualDuration / estimatedTotal)
+    : 1.0;
+
+  let activeSentIdx = -1;
+  for (let i = 0; i < sentences.length; i++) {
+    const sStart = sentences[i].start * scale;
+    const sEnd = (i < sentences.length - 1 ? sentences[i + 1].start : estimatedTotal) * scale;
+    if (currentTime >= sStart && currentTime < sEnd) {
+      activeSentIdx = i;
+      break;
+    }
+  }
+
+  if (activeSentIdx === -1 && currentTime >= sentences[sentences.length - 1].start * scale) {
+    activeSentIdx = sentences.length - 1;
+  }
+
+  if (activeSentIdx !== lastActiveSentIdx) {
+    lastActiveSentIdx = activeSentIdx;
+    const sentEls = document.querySelectorAll(".sentence-line");
+    sentEls.forEach((el, idx) => {
+      el.classList.toggle("active", idx === activeSentIdx);
+    });
+
+    if (activeSentIdx !== -1 && sentEls[activeSentIdx]) {
+      const activeSentEl = sentEls[activeSentIdx];
+      const readingBox = document.querySelector(".reading-box");
+      if (readingBox && readingBox.scrollHeight > readingBox.clientHeight) {
+        const targetTop = activeSentEl.offsetTop - readingBox.offsetTop - (readingBox.clientHeight * 0.35);
+        readingBox.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+      }
+    }
+  }
+}
+
+function formatSentenceHTML(sentenceRawText) {
+  return sentenceRawText.replace(/\{([^}]+)\}/g, (match, word) => {
+    const escapedWord = word.replace(/'/g, "\\'");
+    return `<span class="vocab-word" title="點擊聽單字發音" onclick="event.stopPropagation(); speakWord('${escapedWord}')">${word}</span>`;
+  });
+}
 
 function renderView() {
   if (!STORIES.length) return;
@@ -57,18 +126,25 @@ function renderView() {
   document.getElementById("sceneImage").src = scene.image;
   document.getElementById("sceneLabel").textContent = scene.caption;
 
-  // 解析 {單字} 標記轉換為可點擊發音的 span
-  const formattedEn = scene.en.replace(/\{([^}]+)\}/g, (match, word) => {
-    const escapedWord = word.replace(/'/g, "\\'");
-    return `<span class="vocab-word" title="點擊聽單字發音" onclick="speakWord('${escapedWord}')">${word}</span>`;
-  });
+  const sentences = scene.sentences || [];
+  let sentencesHTML = "";
+  if (sentences.length > 0) {
+    sentencesHTML = sentences.map((sObj, sIdx) => {
+      const innerHTML = formatSentenceHTML(sObj.text);
+      return `<span class="sentence-line" data-sent-idx="${sIdx}" title="點擊從這一句開始聽示範" onclick="playFromSentence(${sIdx})">${innerHTML}</span>`;
+    }).join(" ");
+  } else {
+    sentencesHTML = formatSentenceHTML(scene.en);
+  }
 
-  document.getElementById("englishText").innerHTML = formattedEn;
+  document.getElementById("englishText").innerHTML = sentencesHTML;
   document.getElementById("chineseText").textContent = scene.zh;
   document.getElementById("coachingTip").textContent = scene.tip;
+
+  const readingBox = document.querySelector(".reading-box");
+  if (readingBox) readingBox.scrollTop = 0;
 }
 
-// 簡潔繪本底色佔位（不含工程檔案路徑提示）
 function handleImgError(imgEl) {
   imgEl.onerror = null;
   const simpleBg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="#efe6d5"/></svg>`;
@@ -109,7 +185,7 @@ function toggleTranslation() {
   document.getElementById("transToggleBtn").textContent = showChinese ? "隱藏中文" : "顯示中文";
 }
 
-function playSceneAudio(sceneIdx, onEndedCallback) {
+function playSceneAudio(sceneIdx, onEndedCallback, startAtRatio = 0) {
   const scene = STORIES[currentStoryIdx].scenes[sceneIdx];
   const cleanText = scene.en.replace(/\{|\}/g, "");
 
@@ -119,10 +195,38 @@ function playSceneAudio(sceneIdx, onEndedCallback) {
   sharedAudio.src = scene.audio;
   sharedAudio.playbackRate = speechRate;
 
-  sharedAudio.play().catch(() => {
-    currentOnEnded = null;
-    fallbackTTS(cleanText, onEndedCallback);
-  });
+  const startPlayback = () => {
+    if (startAtRatio > 0 && sharedAudio.duration && isFinite(sharedAudio.duration)) {
+      sharedAudio.currentTime = sharedAudio.duration * startAtRatio;
+    }
+    sharedAudio.play().then(() => {
+      updateSentenceSync();
+    }).catch(() => {
+      currentOnEnded = null;
+      fallbackTTS(cleanText, onEndedCallback);
+    });
+  };
+
+  if (startAtRatio > 0) {
+    sharedAudio.addEventListener("loadedmetadata", startPlayback, { once: true });
+    sharedAudio.load();
+  } else {
+    startPlayback();
+  }
+}
+
+function playFromSentence(sentIdx) {
+  const scene = STORIES[currentStoryIdx].scenes[currentSceneIdx];
+  const sentences = scene.sentences || [];
+  if (!sentences[sentIdx]) {
+    playCurrentScene();
+    return;
+  }
+  isPlayingFullStory = false;
+  updatePlayButtons();
+  const estimatedTotal = sentences[sentences.length - 1].end + 0.35;
+  const ratio = Math.min(0.95, Math.max(0, sentences[sentIdx].start / estimatedTotal));
+  playSceneAudio(currentSceneIdx, null, ratio);
 }
 
 function fallbackTTS(text, onEndedCallback) {
@@ -140,6 +244,7 @@ function fallbackTTS(text, onEndedCallback) {
   if (preferredVoice) utterance.voice = preferredVoice;
 
   utterance.onend = () => {
+    clearSentenceHighlight();
     if (onEndedCallback) onEndedCallback();
   };
 
@@ -149,7 +254,7 @@ function fallbackTTS(text, onEndedCallback) {
 function playCurrentScene() {
   isPlayingFullStory = false;
   updatePlayButtons();
-  playSceneAudio(currentSceneIdx, null);
+  playSceneAudio(currentSceneIdx, null, 0);
 }
 
 function playFullStory() {
@@ -173,7 +278,7 @@ function playFullStory() {
         isPlayingFullStory = false;
         updatePlayButtons();
       }
-    });
+    }, 0);
   }
 
   playNextInSequence(0);
@@ -185,6 +290,7 @@ function stopAudio(resetFullFlag = true) {
     updatePlayButtons();
   }
   currentOnEnded = null;
+  clearSentenceHighlight();
   sharedAudio.pause();
   sharedAudio.currentTime = 0;
   if ("speechSynthesis" in window) {
@@ -263,7 +369,6 @@ function playRecording() {
   sharedAudio.play();
 }
 
-// 一鍵回傳錄音檔至 LINE（手機/iPad 呼叫系統分享選單直接傳送音檔；電腦版自動下載音檔引導傳送）
 async function shareRecordingToLine() {
   if (!recordedBlob) return;
   stopAudio();
@@ -302,7 +407,6 @@ async function shareRecordingToLine() {
   alert(`錄音檔「${fileName}」已儲存到您的下載資料夾！\n\n請打開 LINE 聊天室，直接把這個音檔拖曳進去（或點選迴紋針傳送檔案）即可回傳給老師囉！`);
 }
 
-// 觸控滑動換幕手勢
 (function enableSwipeGesture() {
   const swipeEl = document.getElementById("swipeArea");
   if (!swipeEl) return;

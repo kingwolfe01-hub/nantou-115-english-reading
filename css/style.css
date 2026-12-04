@@ -1,5 +1,5 @@
 /* =========================================================
-   南投縣 115 學年度國小英語朗讀比賽｜互動繪本教練樣式表
+   南投縣 115 學年度國小英語朗讀比賽｜互動繪本教練樣式表（整句逐句高亮移動版）
    ========================================================= */
 :root {
   --bg-paper: #f7f3e8;
@@ -34,7 +34,6 @@ body {
   touch-action: manipulation;
 }
 
-/* 頂部標題區 */
 header {
   background: linear-gradient(180deg, #ede4d3 0%, #f7f3e8 100%);
   border-bottom: 2px solid var(--border-soft);
@@ -54,7 +53,6 @@ header p {
   color: var(--ink-muted);
 }
 
-/* 故事切換分頁 */
 .story-tabs {
   display: flex;
   justify-content: center;
@@ -92,7 +90,6 @@ header p {
   box-shadow: 0 4px 10px rgba(74, 107, 83, 0.25);
 }
 
-/* 主內容容器 */
 .container {
   max-width: 1060px;
   margin: 18px auto;
@@ -107,7 +104,6 @@ header p {
   overflow: hidden;
 }
 
-/* 故事標頭與全域控制列 */
 .story-header {
   display: flex;
   flex-wrap: wrap;
@@ -163,7 +159,6 @@ header p {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-/* 舞台區 */
 .stage-grid {
   display: grid;
   grid-template-columns: 1.12fr 1fr;
@@ -186,7 +181,6 @@ header p {
   }
 }
 
-/* 繪本插畫框 */
 .illustration-frame {
   background: #f4eee1;
   border: 1px solid #d5c7b2;
@@ -232,7 +226,6 @@ header p {
   flex-shrink: 0;
 }
 
-/* 課文與互動區 */
 .text-panel {
   display: flex;
   flex-direction: column;
@@ -270,18 +263,46 @@ header p {
   background: #fffcf5;
   border: 1.5px solid var(--border-soft);
   border-radius: 16px;
-  padding: 20px;
+  padding: 18px 18px 20px;
   min-height: 220px;
+  max-height: 360px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
 }
 
 .english-text {
   font-family: "Georgia", "Times New Roman", serif;
-  font-size: 1.32rem;
-  line-height: 1.92;
+  font-size: 1.3rem;
+  line-height: 1.95;
   color: var(--ink-dark);
   margin-bottom: 14px;
 }
 
+/* =========================================================
+   整句逐句高亮移動樣式（簡潔不閃爍 + 平滑過渡）
+   ========================================================= */
+.sentence-line {
+  display: inline;
+  padding: 3px 6px;
+  margin: 0 1px;
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+}
+
+.sentence-line:hover {
+  background-color: #f6efe0;
+}
+
+.sentence-line.active {
+  background-color: #fdf0d2;
+  border-left: 3.5px solid var(--accent-ochre);
+  color: #1c150e;
+  box-shadow: 0 2px 8px rgba(184, 122, 61, 0.16);
+}
+
+/* 重點單字（保留虛線與點擊發音功能） */
 .vocab-word {
   border-bottom: 2px dashed var(--accent-ochre);
   color: #8c4f19;
@@ -296,7 +317,7 @@ header p {
 
 .vocab-word:hover,
 .vocab-word:active {
-  background: #faebd0;
+  background: #f7e1b5;
   transform: scale(1.03);
 }
 
@@ -312,7 +333,6 @@ header p {
   display: none;
 }
 
-/* 按鈕樣式 */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -404,7 +424,6 @@ header p {
   100% { box-shadow: 0 0 0 0 rgba(166, 68, 56, 0); }
 }
 
-/* 播放與錄音工具列 */
 .action-bar {
   display: grid;
   grid-template-columns: 1.3fr 1.3fr 0.8fr;
@@ -441,7 +460,6 @@ header p {
   gap: 8px;
 }
 
-/* 朗讀技巧小叮嚀 */
 .coaching-tip {
   background: #eef4ef;
   border-left: 4px solid var(--accent-green);
@@ -451,7 +469,6 @@ header p {
   color: #2c4232;
 }
 
-/* 頁尾公益教學服務支援卡片（方案一 + HESS LOGO） */
 .support-footer {
   max-width: 1060px;
   margin: 22px auto 0;
@@ -544,7 +561,6 @@ header p {
   color: #ffffff;
 }
 
-/* 手機版面專屬最佳化 (<= 640px) */
 @media (max-width: 640px) {
   header {
     padding: 14px 12px 12px;
@@ -631,8 +647,9 @@ header p {
   }
 
   .reading-box {
-    padding: 16px;
+    padding: 14px;
     min-height: auto;
+    max-height: 290px;
   }
 
   .english-text {
