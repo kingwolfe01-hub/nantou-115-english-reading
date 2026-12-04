@@ -1,5 +1,5 @@
 // =========================================================
-// 南投縣 115 學年度國小英語朗讀比賽｜核心互動邏輯引擎（整句逐句高亮移動版）
+// 南投縣 115 學年度國小英語朗讀比賽｜核心互動邏輯引擎（整句高亮 + 數據統計版）
 // =========================================================
 
 const STORIES = window.STORIES_DATA || [];
@@ -24,6 +24,14 @@ let recordedStoryIdx = 0;
 let recordedSceneIdx = 0;
 let isRecording = false;
 
+function logEvent(action, extra = "") {
+  if (typeof window.trackUsage === "function" && STORIES[currentStoryIdx]) {
+    const storyTitle = STORIES[currentStoryIdx].title;
+    const sceneNames = ["第一幕", "第二幕", "第三幕"];
+    window.trackUsage(action, storyTitle, sceneNames[currentSceneIdx] || "第一幕", extra);
+  }
+}
+
 sharedAudio.addEventListener("ended", () => {
   clearSentenceHighlight();
   if (currentOnEnded) {
@@ -33,7 +41,6 @@ sharedAudio.addEventListener("ended", () => {
   }
 });
 
-// 監聽音訊播放進度，進行整句逐句高亮移動與閱讀框自動平滑捲動
 sharedAudio.addEventListener("timeupdate", () => {
   if (!sharedAudio.paused && !sharedAudio.ended) {
     updateSentenceSync();
@@ -58,7 +65,6 @@ function updateSentenceSync() {
   const actualDuration = sharedAudio.duration;
   const estimatedTotal = sentences[sentences.length - 1].end + 0.35;
 
-  // 若實際 MP3 長度已載入，自動等比例縮放時間軸，確保從第一句到最後一句精準對齊
   const scale = (actualDuration && isFinite(actualDuration) && actualDuration > 0)
     ? (actualDuration / estimatedTotal)
     : 1.0;
@@ -156,12 +162,14 @@ function selectStory(idx) {
   currentStoryIdx = idx;
   currentSceneIdx = 0;
   renderView();
+  logEvent("切換故事");
 }
 
 function selectScene(idx) {
   stopAudio();
   currentSceneIdx = idx;
   renderView();
+  logEvent("切換幕次");
 }
 
 function prevScene() {
@@ -177,6 +185,7 @@ function setRate(rate) {
   document.getElementById("speedSlow").classList.toggle("active", rate < 1.0);
   document.getElementById("speedNormal").classList.toggle("active", rate === 1.0);
   sharedAudio.playbackRate = speechRate;
+  logEvent("調整語速", `${rate}x`);
 }
 
 function toggleTranslation() {
@@ -227,6 +236,7 @@ function playFromSentence(sentIdx) {
   const estimatedTotal = sentences[sentences.length - 1].end + 0.35;
   const ratio = Math.min(0.95, Math.max(0, sentences[sentIdx].start / estimatedTotal));
   playSceneAudio(currentSceneIdx, null, ratio);
+  logEvent("點擊句子播放", `第${sentIdx + 1}句`);
 }
 
 function fallbackTTS(text, onEndedCallback) {
@@ -255,6 +265,7 @@ function playCurrentScene() {
   isPlayingFullStory = false;
   updatePlayButtons();
   playSceneAudio(currentSceneIdx, null, 0);
+  logEvent("播放示範", `${speechRate}x`);
 }
 
 function playFullStory() {
@@ -262,6 +273,7 @@ function playFullStory() {
   updatePlayButtons();
   currentSceneIdx = 0;
   renderView();
+  logEvent("全篇連播", `${speechRate}x`);
 
   function playNextInSequence(idx) {
     if (!isPlayingFullStory || idx >= 3) {
@@ -305,6 +317,7 @@ function updatePlayButtons() {
 
 function speakWord(word) {
   stopAudio();
+  logEvent("點聽單字", word);
   if ("speechSynthesis" in window) {
     const u = new SpeechSynthesisUtterance(word);
     u.lang = "en-US";
@@ -343,6 +356,7 @@ async function toggleRecording() {
         shareLineBtn.disabled = false;
         statusEl.textContent = "錄音完成！可先試聽，再按綠色按鈕傳給老師或 LINE 群組。";
         stream.getTracks().forEach(track => track.stop());
+        logEvent("完成錄音");
       };
 
       mediaRecorder.start();
@@ -372,6 +386,7 @@ function playRecording() {
 async function shareRecordingToLine() {
   if (!recordedBlob) return;
   stopAudio();
+  logEvent("回傳LINE");
 
   const storyTag = STORIES[recordedStoryIdx].shortName;
   const sceneNum = recordedSceneIdx + 1;

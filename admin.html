@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>後台瀏覽數據戰情室｜南投縣 115 國小英語朗讀比賽互動教練</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-slate: #f1f5f9;
+      --card-bg: #ffffff;
+      --navy-dark: #102a43;
+      --navy-mid: #243b53;
+      --slate-muted: #627d98;
+      --accent-green: #2f6f4e;
+      --accent-ochre: #b87a3d;
+      --border-light: #d9e2ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg-slate);
+      color: var(--navy-dark);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #102a43 0%, #243b53 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      box-shadow: 0 4px 12px rgba(16, 42, 67, 0.15);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: #bcccdc;
+      margin-top: 2px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* API 連線設定條 */
+    .config-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(16, 42, 67, 0.04);
+    }
+
+    .config-card label {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--navy-mid);
+    }
+
+    .config-card input {
+      flex: 1;
+      min-width: 260px;
+      padding: 10px 14px;
+      border: 1.5px solid #bcccdc;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #23563c;
+    }
+
+    .btn-outline {
+      background: #f8fafc;
+      border: 1.5px solid #bcccdc;
+      color: var(--navy-dark);
+    }
+
+    .btn-outline:hover {
+      background: #e6eef5;
+    }
+
+    /* 五大 KPI 指標卡 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-light);
+      border-top: 4px solid var(--navy-mid);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 3px 10px rgba(16, 42, 67, 0.04);
+    }
+
+    .kpi-card.green { border-top-color: #2f6f4e; }
+    .kpi-card.ochre { border-top-color: #b87a3d; }
+    .kpi-card.red { border-top-color: #a64438; }
+    .kpi-card.line { border-top-color: #06c755; }
+
+    .kpi-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--slate-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--navy-dark);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: #829ab1;
+      margin-top: 4px;
+    }
+
+    /* 圖表雙欄區 */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 10px rgba(16, 42, 67, 0.04);
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 250px;
+      width: 100%;
+    }
+
+    /* 最近動態表格 */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #243b53;
+      color: #ffffff;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #e6eef5;
+      color: #102a43;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #e6eef5;
+      color: #243b53;
+    }
+
+    .tag-pill.play { background: #e3f2e8; color: #23563c; }
+    .tag-pill.rec { background: #fbeae8; color: #9b2c2c; }
+    .tag-pill.line { background: #dcfce7; color: #15803d; }
+
+    .status-banner {
+      font-size: 0.86rem;
+      color: var(--slate-muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>📊 後台瀏覽數據戰情室｜南投縣 115 國小英語朗讀比賽互動教練</h1>
+      <p>何嘉仁南投經銷團隊（鍠嘉文化教育用品）內部推廣成效追蹤儀表板</p>
+    </div>
+    <div id="lastUpdateText" style="font-size:0.86rem; color:#bcccdc;">尚未連線讀取數據</div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- GAS 網址設定列 -->
+  <section class="config-card">
+    <label for="gasUrlInput">🔗 Google Apps Script 網址：</label>
+    <input type="text" id="gasUrlInput" placeholder="貼上您的 GAS Web App URL（系統會自動記住在此瀏覽器中）" />
+    <button class="btn btn-primary" onclick="fetchAnalyticsData()">🔄 立即更新數據</button>
+    <button class="btn btn-outline" onclick="exportLogsToCSV()">📥 匯出 CSV 明細</button>
+  </section>
+
+  <!-- 五大核心數據卡 -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">👀 網頁開啟次數 (PV)</div>
+      <div class="kpi-value" id="kpiPageViews">0</div>
+      <div class="kpi-sub">師生點開網站總次數</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">🧑‍🏫 不重複訪客數 (UV)</div>
+      <div class="kpi-value" id="kpiUniqueVisitors">0</div>
+      <div class="kpi-sub">獨立使用裝置數</div>
+    </div>
+    <div class="kpi-card ochre">
+      <div class="kpi-label">🔊 示範音檔播放次數</div>
+      <div class="kpi-value" id="kpiPlayCount">0</div>
+      <div class="kpi-sub">含單幕、連播與點句重聽</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">🎙️ 學生自主錄音次數</div>
+      <div class="kpi-value" id="kpiRecordCount">0</div>
+      <div class="kpi-sub">實際開口練習次數</div>
+    </div>
+    <div class="kpi-card line">
+      <div class="kpi-label">📤 一鍵回傳 LINE 次數</div>
+      <div class="kpi-value" id="kpiLineCount">0</div>
+      <div class="kpi-sub">錄音分享給老師次數</div>
+    </div>
+  </section>
+
+  <!-- 圖表視覺化分析 -->
+  <section class="charts-grid">
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>📚 三篇官方故事使用熱度排行</span>
+        <span class="status-banner">各篇目互動總次數</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="storyChart"></canvas>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>📱 師生使用裝置分布比例</span>
+        <span class="status-banner">依開啟網頁統計</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="deviceChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最近 60 筆即時使用動態 -->
+  <section class="panel-card">
+    <div class="panel-title">
+      <span>🕒 最近 60 筆即時使用動態紀錄</span>
+      <span class="status-banner" id="tableStatus">請貼上 GAS 網址並點擊「立即更新數據」</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>時間戳記</th>
+            <th>訪客代碼</th>
+            <th>使用裝置</th>
+            <th>互動動作</th>
+            <th>故事篇目</th>
+            <th>幕次</th>
+            <th>備註</th>
+          </tr>
+        </thead>
+        <tbody id="logsTableBody">
+          <tr>
+            <td colspan="7" style="text-align:center; color:#829ab1; padding:24px;">尚無資料，請先完成 Google Apps Script 網址設定</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+  const STORAGE_KEY = "nantou115_gas_admin_url";
+  // 若您想直接寫死網址免每次貼上，可把下方引號改為您的 GAS 網址
+  const PRESET_GAS_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+
+  let storyChartInstance = null;
+  let deviceChartInstance = null;
+  let latestLogsCache = [];
+
+  function initCharts() {
+    const ctxStory = document.getElementById("storyChart").getContext("2d");
+    storyChartInstance = new Chart(ctxStory, {
+      type: "bar",
+      data: {
+        labels: ["1. The Little Wooden Bird", "2. A Friend in Need", "3. The Golden Key"],
+        datasets: [{
+          label: "互動次數",
+          data: [0, 0, 0],
+          backgroundColor: ["#3c5a44", "#b87a3d", "#243b53"],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+
+    const ctxDevice = document.getElementById("deviceChart").getContext("2d");
+    deviceChartInstance = new Chart(ctxDevice, {
+      type: "doughnut",
+      data: {
+        labels: ["手機", "平板", "電腦"],
+        datasets: [{
+          data: [0, 0, 0],
+          backgroundColor: ["#2f6f4e", "#b87a3d", "#334e68"]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false
+      }
+    });
+  }
+
+  async function fetchAnalyticsData() {
+    const inputEl = document.getElementById("gasUrlInput");
+    const url = inputEl.value.trim();
+    if (!url || url === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+      alert("請先在上方欄位貼上您的 Google Apps Script 網頁應用程式網址！");
+      return;
+    }
+
+    localStorage.setItem(STORAGE_KEY, url);
+    document.getElementById("tableStatus").textContent = "⏳ 正在從 Google Sheets 讀取最新數據...";
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.status !== "ok") {
+        throw new Error(data.message || "讀取失敗");
+      }
+
+      document.getElementById("lastUpdateText").textContent = `最後更新：${data.updatedAt}`;
+      document.getElementById("kpiPageViews").textContent = data.metrics.pageViews || 0;
+      document.getElementById("kpiUniqueVisitors").textContent = data.metrics.uniqueVisitors || 0;
+      document.getElementById("kpiPlayCount").textContent = data.metrics.playCount || 0;
+      document.getElementById("kpiRecordCount").textContent = data.metrics.recordCount || 0;
+      document.getElementById("kpiLineCount").textContent = data.metrics.lineShareCount || 0;
+
+      // 更新長條圖
+      const sc = data.storyCounts || {};
+      storyChartInstance.data.datasets[0].data = [
+        sc["1. The Little Wooden Bird"] || 0,
+        sc["2. A Friend in Need"] || 0,
+        sc["3. The Little Rabbit and the Golden Key"] || 0
+      ];
+      storyChartInstance.update();
+
+      // 更新裝置圓餅圖
+      const dc = data.deviceCounts || {};
+      deviceChartInstance.data.datasets[0].data = [
+        dc["手機"] || 0,
+        dc["平板"] || 0,
+        dc["電腦"] || 0
+      ];
+      deviceChartInstance.update();
+
+      // 更新最近動態表格
+      latestLogsCache = data.recentLogs || [];
+      const tbody = document.getElementById("logsTableBody");
+      if (latestLogsCache.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#829ab1; padding:24px;">目前尚無任何瀏覽紀錄，快分享網址給老師測試看看吧！</td></tr>`;
+      } else {
+        tbody.innerHTML = latestLogsCache.map(row => {
+          let badgeClass = "tag-pill";
+          if (row.action.includes("播放") || row.action.includes("連播")) badgeClass += " play";
+          else if (row.action.includes("錄音")) badgeClass += " rec";
+          else if (row.action.includes("LINE")) badgeClass += " line";
+
+          return `
+            <tr>
+              <td>${row.time}</td>
+              <td style="font-family:Consolas,monospace;">${row.visitorId}</td>
+              <td>${row.device}</td>
+              <td><span class="${badgeClass}">${row.action}</span></td>
+              <td>${row.story}</td>
+              <td>${row.scene}</td>
+              <td>${row.extra || "-"}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("tableStatus").textContent = `✅ 共載入最近 ${latestLogsCache.length} 筆紀錄`;
+    } catch (err) {
+      document.getElementById("tableStatus").textContent = "❌ 讀取失敗，請確認 GAS 部署權限是否設為「所有人 (Anyone)」";
+      alert("無法讀取數據：" + err.message);
+    }
+  }
+
+  function exportLogsToCSV() {
+    if (!latestLogsCache.length) {
+      alert("目前沒有可匯出的紀錄，請先點擊「立即更新數據」。");
+      return;
+    }
+    const headers = ["時間戳記", "訪客代碼", "使用裝置", "互動動作", "故事篇目", "幕次", "備註"];
+    const csvRows = [headers.join(",")];
+    latestLogsCache.forEach(r => {
+      const line = [r.time, r.visitorId, r.device, r.action, r.story, r.scene, r.extra]
+        .map(v => `"${String(v || "").replace(/"/g, '""')}"`)
+        .join(",");
+      csvRows.push(line);
+    });
+
+    const blob = new Blob(["﻿" + csvRows.join("
+")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `南投115英語朗讀網站數據_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  initCharts();
+  const savedUrl = localStorage.getItem(STORAGE_KEY) || (PRESET_GAS_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL" ? PRESET_GAS_URL : "");
+  if (savedUrl) {
+    document.getElementById("gasUrlInput").value = savedUrl;
+    fetchAnalyticsData();
+  }
+</script>
+</body>
+</html>
