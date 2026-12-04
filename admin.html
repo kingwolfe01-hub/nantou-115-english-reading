@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>後台瀏覽數據戰情室｜南投縣 115 國小英語朗讀比賽互動教練</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg-slate: #f1f5f9;
@@ -68,7 +67,6 @@
       gap: 20px;
     }
 
-    /* API 連線設定條 */
     .config-card {
       background: var(--card-bg);
       border: 1.5px solid var(--border-light);
@@ -125,7 +123,6 @@
       background: #e6eef5;
     }
 
-    /* 五大 KPI 指標卡 */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -171,10 +168,9 @@
       margin-top: 4px;
     }
 
-    /* 圖表雙欄區 */
     .charts-grid {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
       gap: 18px;
     }
 
@@ -196,19 +192,55 @@
       font-size: 1.05rem;
       font-weight: 800;
       color: var(--navy-dark);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .chart-wrap {
-      position: relative;
-      height: 250px;
-      width: 100%;
+    /* 純 CSS 零依賴動態進度長條圖（不受瀏覽器追蹤防護阻擋） */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    /* 最近動態表格 */
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 16px;
+      background: #e6eef5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+      min-width: 4px;
+    }
+
+    .bar-fill.c1 { background: #3c5a44; }
+    .bar-fill.c2 { background: #b87a3d; }
+    .bar-fill.c3 { background: #243b53; }
+    .bar-fill.d1 { background: #2f6f4e; }
+    .bar-fill.d2 { background: #d97706; }
+    .bar-fill.d3 { background: #334e68; }
+
     .table-wrap {
       overflow-x: auto;
     }
@@ -271,7 +303,6 @@
 </header>
 
 <main class="container">
-  <!-- GAS 網址設定列 -->
   <section class="config-card">
     <label for="gasUrlInput">🔗 Google Apps Script 網址：</label>
     <input type="text" id="gasUrlInput" placeholder="貼上您的 GAS Web App URL（系統會自動記住在此瀏覽器中）" />
@@ -279,7 +310,6 @@
     <button class="btn btn-outline" onclick="exportLogsToCSV()">📥 匯出 CSV 明細</button>
   </section>
 
-  <!-- 五大核心數據卡 -->
   <section class="kpi-grid">
     <div class="kpi-card">
       <div class="kpi-label">👀 網頁開啟次數 (PV)</div>
@@ -308,15 +338,34 @@
     </div>
   </section>
 
-  <!-- 圖表視覺化分析 -->
   <section class="charts-grid">
     <div class="panel-card">
       <div class="panel-title">
         <span>📚 三篇官方故事使用熱度排行</span>
         <span class="status-banner">各篇目互動總次數</span>
       </div>
-      <div class="chart-wrap">
-        <canvas id="storyChart"></canvas>
+      <div class="bar-list">
+        <div class="bar-item">
+          <div class="bar-header">
+            <span>1. The Little Wooden Bird and the Gift of Friendship</span>
+            <span id="storyCount1">0 次 (0%)</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill c1" id="storyBar1" style="width: 0%;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header">
+            <span>2. A Friend in Need</span>
+            <span id="storyCount2">0 次 (0%)</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill c2" id="storyBar2" style="width: 0%;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header">
+            <span>3. The Little Rabbit and the Golden Key</span>
+            <span id="storyCount3">0 次 (0%)</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill c3" id="storyBar3" style="width: 0%;"></div></div>
+        </div>
       </div>
     </div>
 
@@ -325,13 +374,32 @@
         <span>📱 師生使用裝置分布比例</span>
         <span class="status-banner">依開啟網頁統計</span>
       </div>
-      <div class="chart-wrap">
-        <canvas id="deviceChart"></canvas>
+      <div class="bar-list">
+        <div class="bar-item">
+          <div class="bar-header">
+            <span>📱 手機 (iPhone / Android)</span>
+            <span id="devCount1">0 次 (0%)</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill d1" id="devBar1" style="width: 0%;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header">
+            <span>📟 平板 (iPad / Android Tablet)</span>
+            <span id="devCount2">0 次 (0%)</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill d2" id="devBar2" style="width: 0%;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header">
+            <span>💻 電腦 (桌機 / 筆電 / 觸控大屏)</span>
+            <span id="devCount3">0 次 (0%)</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill d3" id="devBar3" style="width: 0%;"></div></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 最近 60 筆即時使用動態 -->
   <section class="panel-card">
     <div class="panel-title">
       <span>🕒 最近 60 筆即時使用動態紀錄</span>
@@ -362,48 +430,18 @@
 
 <script>
   const STORAGE_KEY = "nantou115_gas_admin_url";
-  // 若您想直接寫死網址免每次貼上，可把下方引號改為您的 GAS 網址
   const PRESET_GAS_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
 
-  let storyChartInstance = null;
-  let deviceChartInstance = null;
   let latestLogsCache = [];
 
-  function initCharts() {
-    const ctxStory = document.getElementById("storyChart").getContext("2d");
-    storyChartInstance = new Chart(ctxStory, {
-      type: "bar",
-      data: {
-        labels: ["1. The Little Wooden Bird", "2. A Friend in Need", "3. The Golden Key"],
-        datasets: [{
-          label: "互動次數",
-          data: [0, 0, 0],
-          backgroundColor: ["#3c5a44", "#b87a3d", "#243b53"],
-          borderRadius: 8
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-      }
-    });
-
-    const ctxDevice = document.getElementById("deviceChart").getContext("2d");
-    deviceChartInstance = new Chart(ctxDevice, {
-      type: "doughnut",
-      data: {
-        labels: ["手機", "平板", "電腦"],
-        datasets: [{
-          data: [0, 0, 0],
-          backgroundColor: ["#2f6f4e", "#b87a3d", "#334e68"]
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false
-      }
+  function updateProgressBars(counts, idsPrefix) {
+    const total = counts.reduce((sum, val) => sum + val, 0);
+    counts.forEach((val, idx) => {
+      const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+      const countEl = document.getElementById(`${idsPrefix}Count${idx + 1}`);
+      const barEl = document.getElementById(`${idsPrefix}Bar${idx + 1}`);
+      if (countEl) countEl.textContent = `${val} 次 (${pct}%)`;
+      if (barEl) barEl.style.width = `${pct}%`;
     });
   }
 
@@ -433,25 +471,20 @@
       document.getElementById("kpiRecordCount").textContent = data.metrics.recordCount || 0;
       document.getElementById("kpiLineCount").textContent = data.metrics.lineShareCount || 0;
 
-      // 更新長條圖
       const sc = data.storyCounts || {};
-      storyChartInstance.data.datasets[0].data = [
+      updateProgressBars([
         sc["1. The Little Wooden Bird"] || 0,
         sc["2. A Friend in Need"] || 0,
         sc["3. The Little Rabbit and the Golden Key"] || 0
-      ];
-      storyChartInstance.update();
+      ], "story");
 
-      // 更新裝置圓餅圖
       const dc = data.deviceCounts || {};
-      deviceChartInstance.data.datasets[0].data = [
+      updateProgressBars([
         dc["手機"] || 0,
         dc["平板"] || 0,
         dc["電腦"] || 0
-      ];
-      deviceChartInstance.update();
+      ], "dev");
 
-      // 更新最近動態表格
       latestLogsCache = data.recentLogs || [];
       const tbody = document.getElementById("logsTableBody");
       if (latestLogsCache.length === 0) {
@@ -498,8 +531,8 @@
       csvRows.push(line);
     });
 
-    const blob = new Blob(["﻿" + csvRows.join("
-")], { type: "text/csv;charset=utf-8;" });
+    const csvContent = "﻿" + csvRows.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -508,7 +541,6 @@
     URL.revokeObjectURL(url);
   }
 
-  initCharts();
   const savedUrl = localStorage.getItem(STORAGE_KEY) || (PRESET_GAS_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL" ? PRESET_GAS_URL : "");
   if (savedUrl) {
     document.getElementById("gasUrlInput").value = savedUrl;
