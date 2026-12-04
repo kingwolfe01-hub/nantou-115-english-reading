@@ -1,0 +1,683 @@
+/* =========================================================
+   南投縣 115 學年度國小英語朗讀比賽｜互動繪本教練樣式表
+   ========================================================= */
+:root {
+  --bg-paper: #f7f3e8;
+  --card-bg: #fffdf8;
+  --ink-dark: #2c241d;
+  --ink-muted: #6b5d4f;
+  --accent-green: #4a6b53;
+  --accent-green-hover: #385340;
+  --accent-ochre: #b87a3d;
+  --accent-red: #a64438;
+  --line-green: #06c755;
+  --line-green-hover: #05b04b;
+  --border-soft: #dfd5c5;
+  --highlight-bg: #fdf1d6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background-color: var(--bg-paper);
+  background-image: radial-gradient(#e5dccb 0.8px, transparent 0.8px);
+  background-size: 20px 20px;
+  color: var(--ink-dark);
+  line-height: 1.6;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  touch-action: manipulation;
+}
+
+/* 頂部標題區 */
+header {
+  background: linear-gradient(180deg, #ede4d3 0%, #f7f3e8 100%);
+  border-bottom: 2px solid var(--border-soft);
+  padding: 18px 16px 14px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 1.45rem;
+  color: var(--ink-dark);
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+header p {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+/* 故事切換分頁 */
+.story-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 1060px;
+  margin: 18px auto 0;
+  padding: 0 16px;
+}
+
+.tab-btn {
+  background: var(--card-bg);
+  border: 2px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 12px 18px;
+  min-height: 48px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(44, 36, 29, 0.05);
+  user-select: none;
+}
+
+.tab-btn:hover {
+  border-color: var(--accent-ochre);
+  color: var(--ink-dark);
+}
+
+.tab-btn.active {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(74, 107, 83, 0.25);
+}
+
+/* 主內容容器 */
+.container {
+  max-width: 1060px;
+  margin: 18px auto;
+  padding: 0 16px;
+}
+
+.storybook-card {
+  background: var(--card-bg);
+  border: 2px solid var(--border-soft);
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(44, 36, 29, 0.08);
+  overflow: hidden;
+}
+
+/* 故事標頭與全域控制列 */
+.story-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  background: #f2eadc;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.story-title-group h2 {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 1.4rem;
+  color: var(--ink-dark);
+}
+
+.story-title-group span {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.global-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.speed-group {
+  display: inline-flex;
+  background: #e6dccb;
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.speed-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--ink-muted);
+  user-select: none;
+}
+
+.speed-btn.active {
+  background: #ffffff;
+  color: var(--ink-dark);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* 舞台區 */
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 24px;
+  padding: 22px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .stage-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 18px;
+  }
+
+  .illustration-frame {
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+/* 繪本插畫框 */
+.illustration-frame {
+  background: #f4eee1;
+  border: 1px solid #d5c7b2;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: inset 0 0 12px rgba(44, 36, 29, 0.06);
+  text-align: center;
+  position: relative;
+  user-select: none;
+}
+
+.illustration-frame img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+  background: linear-gradient(135deg, #efe6d5 0%, #e4d7c1 100%);
+}
+
+.swipe-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 6px;
+  display: none;
+}
+
+.scene-caption {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  padding: 0 2px;
+  text-align: left;
+}
+
+.scene-nav {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* 課文與互動區 */
+.text-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scene-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.scene-pill {
+  flex: 1;
+  padding: 10px 8px;
+  min-height: 46px;
+  border: 1.5px solid var(--border-soft);
+  background: #faf6ee;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.scene-pill.active {
+  background: var(--highlight-bg);
+  border-color: var(--accent-ochre);
+  color: var(--ink-dark);
+}
+
+.reading-box {
+  background: #fffcf5;
+  border: 1.5px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 20px;
+  min-height: 220px;
+}
+
+.english-text {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 1.32rem;
+  line-height: 1.92;
+  color: var(--ink-dark);
+  margin-bottom: 14px;
+}
+
+.vocab-word {
+  border-bottom: 2px dashed var(--accent-ochre);
+  color: #8c4f19;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 5px;
+  margin: 0 1px;
+  border-radius: 6px;
+  display: inline-block;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.vocab-word:hover,
+.vocab-word:active {
+  background: #faebd0;
+  transform: scale(1.03);
+}
+
+.chinese-translation {
+  font-size: 0.98rem;
+  color: var(--ink-muted);
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-soft);
+  display: block;
+}
+
+.chinese-translation.hidden {
+  display: none;
+}
+
+/* 按鈕樣式 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-height: 46px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.btn-compact {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+}
+
+.btn-nav {
+  padding: 8px 12px;
+  min-height: 42px;
+  font-size: 0.88rem;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--accent-green);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-green-hover);
+}
+
+.btn-ochre {
+  background: var(--accent-ochre);
+  color: #fff;
+}
+
+.btn-ochre:hover {
+  background: #9e652e;
+}
+
+.btn-outline {
+  background: #fff;
+  border: 1.5px solid var(--border-soft);
+  color: var(--ink-dark);
+}
+
+.btn-outline:hover {
+  border-color: var(--accent-ochre);
+  background: #faf5eb;
+}
+
+.btn-record {
+  background: var(--accent-red);
+  color: #fff;
+}
+
+.btn-record.recording {
+  animation: pulse 1.2s infinite;
+}
+
+.btn-line {
+  background: var(--line-green);
+  color: #fff;
+}
+
+.btn-line:hover:not(:disabled) {
+  background: var(--line-green-hover);
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(166, 68, 56, 0.5); }
+  70% { box-shadow: 0 0 0 10px rgba(166, 68, 56, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(166, 68, 56, 0); }
+}
+
+/* 播放與錄音工具列 */
+.action-bar {
+  display: grid;
+  grid-template-columns: 1.3fr 1.3fr 0.8fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.recorder-box {
+  background: #f5efe4;
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recorder-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.recorder-status {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.recorder-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 8px;
+}
+
+/* 朗讀技巧小叮嚀 */
+.coaching-tip {
+  background: #eef4ef;
+  border-left: 4px solid var(--accent-green);
+  padding: 12px 16px;
+  border-radius: 0 12px 12px 0;
+  font-size: 0.94rem;
+  color: #2c4232;
+}
+
+/* 頁尾公益教學服務支援卡片（方案一 + HESS LOGO） */
+.support-footer {
+  max-width: 1060px;
+  margin: 22px auto 0;
+  padding: 0 16px;
+}
+
+.support-card {
+  background: linear-gradient(135deg, #fffdf8 0%, #f5ede0 100%);
+  border: 2px solid #d8cbb6;
+  border-radius: 18px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  box-shadow: 0 6px 18px rgba(44, 36, 29, 0.06);
+}
+
+.hess-logo-wrap {
+  flex-shrink: 0;
+  width: 78px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 8px;
+  border: 1px solid #e4d8c4;
+  box-shadow: 0 3px 8px rgba(44, 36, 29, 0.08);
+}
+
+.hess-logo-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.support-content {
+  flex: 1;
+}
+
+.support-badge {
+  display: inline-block;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--accent-green);
+  margin-bottom: 6px;
+}
+
+.support-desc {
+  font-size: 0.94rem;
+  color: var(--ink-dark);
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+
+.contact-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.contact-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.tel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1.5px solid var(--accent-green);
+  color: var(--accent-green);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 8px 14px;
+  min-height: 42px;
+  border-radius: 999px;
+  transition: all 0.18s ease;
+}
+
+.tel-pill:hover,
+.tel-pill:active {
+  background: var(--accent-green);
+  color: #ffffff;
+}
+
+/* 手機版面專屬最佳化 (<= 640px) */
+@media (max-width: 640px) {
+  header {
+    padding: 14px 12px 12px;
+  }
+
+  header h1 {
+    font-size: 1.18rem;
+  }
+
+  header p {
+    font-size: 0.84rem;
+  }
+
+  .story-tabs {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 14px;
+    margin-top: 12px;
+  }
+
+  .story-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+  }
+
+  .container,
+  .support-footer {
+    margin-top: 12px;
+    padding: 0 10px;
+  }
+
+  .storybook-card {
+    border-radius: 16px;
+  }
+
+  .story-header {
+    padding: 14px;
+  }
+
+  .story-title-group h2 {
+    font-size: 1.16rem;
+  }
+
+  .global-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .stage-grid {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .swipe-hint {
+    display: block;
+  }
+
+  .scene-caption {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .scene-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .scene-pills {
+    gap: 6px;
+  }
+
+  .scene-pill {
+    font-size: 0.84rem;
+    padding: 8px 4px;
+  }
+
+  .reading-box {
+    padding: 16px;
+    min-height: auto;
+  }
+
+  .english-text {
+    font-size: 1.18rem;
+    line-height: 1.88;
+  }
+
+  .action-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .action-bar #playSceneBtn {
+    grid-column: 1 / -1;
+    font-size: 1.05rem;
+    min-height: 52px;
+  }
+
+  .recorder-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .recorder-actions #shareLineBtn {
+    grid-column: 1 / -1;
+    min-height: 50px;
+    font-size: 1rem;
+  }
+
+  .support-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  .hess-logo-wrap {
+    width: 68px;
+    height: 76px;
+  }
+
+  .contact-pills {
+    justify-content: center;
+  }
+
+  .tel-pill {
+    width: 100%;
+    justify-content: center;
+  }
+}

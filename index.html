@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>南投縣 115 學年度國小英語朗讀比賽｜經典繪本互動教練</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header>
+  <h1>📖 南投縣 115 學年度國小英語朗讀比賽｜互動繪本教練</h1>
+  <p>左右滑動圖片換幕・點擊虛線單字聽發音・錄音可一鍵回傳 LINE</p>
+</header>
+
+<!-- 三篇故事切換分頁 -->
+<nav class="story-tabs" id="storyTabs">
+  <button class="tab-btn active" onclick="selectStory(0)">1. The Little Wooden Bird</button>
+  <button class="tab-btn" onclick="selectStory(1)">2. A Friend in Need</button>
+  <button class="tab-btn" onclick="selectStory(2)">3. The Golden Key</button>
+</nav>
+
+<main class="container">
+  <section class="storybook-card">
+    <!-- 故事標頭與全局控制 -->
+    <div class="story-header">
+      <div class="story-title-group">
+        <h2 id="storyTitle">1. The Little Wooden Bird and the Gift of Friendship</h2>
+        <span id="storySubtitle">主題寓意：善良分享與主動原諒的友誼力量</span>
+      </div>
+
+      <div class="global-controls">
+        <div class="speed-group" title="調整朗讀語速">
+          <button class="speed-btn" id="speedSlow" onclick="setRate(0.75)">🐢 0.75x 慢速</button>
+          <button class="speed-btn active" id="speedNormal" onclick="setRate(1.0)">🐇 1.0x 正常</button>
+        </div>
+        <button class="btn btn-outline btn-compact" onclick="toggleTranslation()" id="transToggleBtn">隱藏中文</button>
+      </div>
+    </div>
+
+    <!-- 左圖右文主舞台 -->
+    <div class="stage-grid">
+      <!-- 左側繪本插畫 -->
+      <div class="illustration-frame" id="swipeArea">
+        <img id="sceneImage" src="images/story1_1.jpg" alt="故事情境插畫" onerror="handleImgError(this)" />
+        <div class="swipe-hint">👈 左右滑動插畫切換上一幕／下一幕 👉</div>
+        <div class="scene-caption">
+          <span id="sceneLabel">第一幕：Lily 在老樹下將一半的三明治分享給飢餓的老人</span>
+          <div class="scene-nav">
+            <button class="btn btn-outline btn-nav" onclick="prevScene()">◀ 上一幕</button>
+            <button class="btn btn-outline btn-nav" onclick="nextScene()">下一幕 ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側課文與朗讀教練區 -->
+      <div class="text-panel">
+        <!-- 三幕快速切換鈕 -->
+        <div class="scene-pills" id="scenePills">
+          <button class="scene-pill active" onclick="selectScene(0)">第一幕 (起)</button>
+          <button class="scene-pill" onclick="selectScene(1)">第二幕 (承)</button>
+          <button class="scene-pill" onclick="selectScene(2)">第三幕 (合)</button>
+        </div>
+
+        <!-- 課文閱讀框 -->
+        <div class="reading-box">
+          <div class="english-text" id="englishText"></div>
+          <div class="chinese-translation" id="chineseText"></div>
+        </div>
+
+        <!-- 示範朗讀控制列 -->
+        <div class="action-bar">
+          <button class="btn btn-primary" id="playSceneBtn" onclick="playCurrentScene()">🔊 播放本幕示範</button>
+          <button class="btn btn-ochre" id="playAllBtn" onclick="playFullStory()">▶️ 全篇三幕連播</button>
+          <button class="btn btn-outline" onclick="stopAudio()">⏹️ 停止</button>
+        </div>
+
+        <!-- 學生自主錄音、回放與傳送 LINE -->
+        <div class="recorder-box">
+          <div class="recorder-header">
+            <strong>🎙️ 自我朗讀錄音與回傳</strong>
+            <span class="recorder-status" id="recordStatus">按下錄音鍵大聲唸唸看！</span>
+          </div>
+          <div class="recorder-actions">
+            <button class="btn btn-record" id="recordBtn" onclick="toggleRecording()">● 開始錄音</button>
+            <button class="btn btn-outline" id="playRecordBtn" onclick="playRecording()" disabled>🎧 聽我的聲音</button>
+            <button class="btn btn-line" id="shareLineBtn" onclick="shareRecordingToLine()" disabled>📤 傳送錄音到 LINE</button>
+          </div>
+        </div>
+
+        <!-- 比賽朗讀技巧提示 -->
+        <div class="coaching-tip" id="coachingTip"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 頁尾公益教學服務支援卡片（方案一 + HESS LOGO） -->
+<footer class="support-footer">
+  <div class="support-card">
+    <div class="hess-logo-wrap">
+      <img src="images/hess_logo.png" alt="HESS 何嘉仁標誌" />
+    </div>
+    <div class="support-content">
+      <div class="support-badge">🌱 免費教學資源分享｜陪伴南投孩子快樂學英語</div>
+      <p class="support-desc">
+        本互動繪本練習工具由 <strong>何嘉仁南投經銷商 — 鍠嘉文化教育用品</strong> 免費製作提供，歡迎各校老師自由運用於課堂教學與賽前練習。<br />
+        教學或備賽上有任何需要協助的地方，隨時歡迎與我們聯繫，我們很樂意為您服務！
+      </p>
+      <div class="contact-pills">
+        <span class="contact-label">📞 服務夥伴：</span>
+        <a class="tel-pill" href="tel:0932963404">Louis 0932-963-404</a>
+        <a class="tel-pill" href="tel:0932963364">Eva 0932-963-364</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/stories-data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
