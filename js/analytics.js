@@ -1,10 +1,10 @@
 // =========================================================
-// 南投縣 115 學年度國小英語朗讀比賽｜前端匿名使用數據追蹤模組
+// 南投縣 115 學年度國小英語朗讀比賽｜前端匿名使用數據追蹤模組 (Image Beacon 穩定版)
 // =========================================================
 
 (function () {
-  // 👇 請將您部署好的 Google Apps Script 網頁應用程式網址貼在下方引號內
-  const GAS_ANALYTICS_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+  // 👇 請將您的 Google Apps Script (/exec 結尾) 網址貼在下方引號內
+  const GAS_ANALYTICS_URL = "https://script.google.com/macros/s/AKfycbwwZH5thFZqQxzb3lSnUNUfqVKzWYvba9IeTA64IonTN_Hn4GZNY_pMxR-dUZSlU8QHpA/exec";
 
   // 產生或讀取匿名訪客識別碼（用於計算不重複訪客數 UV，不涉及個資）
   function getVisitorId() {
@@ -36,34 +36,29 @@
       return;
     }
 
-    // 3 秒內相同動作防重複洗版節流
+    // 2.5 秒內相同動作防重複洗版節流
     const now = Date.now();
     const key = `${action}|${storyTitle}|${sceneLabel}`;
-    if (key === lastTrackKey && now - lastTrackTime < 3000) {
+    if (key === lastTrackKey && now - lastTrackTime < 2500) {
       return;
     }
     lastTrackKey = key;
     lastTrackTime = now;
 
-    const payload = {
+    const params = new URLSearchParams({
+      mode: "track",
       visitorId: getVisitorId(),
       device: detectDevice(),
       action: action,
       story: storyTitle,
       scene: sceneLabel,
-      extra: extra
-    };
+      extra: extra,
+      _t: String(now)
+    });
 
-    try {
-      fetch(GAS_ANALYTICS_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
-    } catch (e) {
-      // 靜默失敗，絕不干擾學生練習
-    }
+    // 採用 Image Beacon 透過 GET 傳送，100% 繞過瀏覽器 CORS 與追蹤防護阻擋
+    const beacon = new Image();
+    beacon.src = `${GAS_ANALYTICS_URL}?${params.toString()}`;
   };
 
   // 頁面載入完成時自動記錄一次「開啟網頁」
