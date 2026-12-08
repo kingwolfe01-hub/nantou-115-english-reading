@@ -6,6 +6,8 @@
 window.STORIES_DATA = [
   {
     "shortName": "第1篇_LittleWoodenBird",
+    "fullAudio": "audio/full_story1.mp3",
+    "fullAudioLabel": "官方完整女聲示範 (Lyndsey)",
     "title": "1. The Little Wooden Bird and the Gift of Friendship",
     "subtitle": "主題寓意：善良分享與主動原諒的友誼力量",
     "scenes": [
@@ -216,6 +218,8 @@ window.STORIES_DATA = [
   },
   {
     "shortName": "第2篇_AFriendInNeed",
+    "fullAudio": "audio/full_story2.mp3",
+    "fullAudioLabel": "官方完整女聲示範 (Lyndsey)",
     "title": "2. A Friend in Need",
     "subtitle": "主題寓意：患難見真情，朋友之間互相幫助",
     "scenes": [
@@ -401,6 +405,8 @@ window.STORIES_DATA = [
   },
   {
     "shortName": "第3篇_TheGoldenKey",
+    "fullAudio": "audio/full_story3.mp3",
+    "fullAudioLabel": "官方完整女聲示範 (Lyndsey)",
     "title": "3. The Little Rabbit and the Golden Key",
     "subtitle": "主題寓意：拾金不昧與永遠保持誠實",
     "scenes": [

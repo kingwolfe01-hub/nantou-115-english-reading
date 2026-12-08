@@ -1,5 +1,5 @@
 // =========================================================
-// 南投縣 115 學年度國小英語朗讀比賽｜核心互動邏輯引擎（整句高亮 + 數據統計版）
+// 南投縣 115 學年度國小英語朗讀比賽｜核心互動邏輯引擎（PWA APP + 官方完整音檔同步版）
 // =========================================================
 
 const STORIES = window.STORIES_DATA || [];
@@ -9,6 +9,7 @@ let currentSceneIdx = 0;
 let speechRate = 1.0;
 let showChinese = true;
 let isPlayingFullStory = false;
+let isPlayingOfficialFull = false;
 
 const sharedAudio = new Audio();
 sharedAudio.setAttribute("playsinline", "");
@@ -24,6 +25,72 @@ let recordedStoryIdx = 0;
 let recordedSceneIdx = 0;
 let isRecording = false;
 
+// =========================================================
+// PWA 一鍵安裝成手機／平板 APP 模組
+// =========================================================
+let deferredInstallPrompt = null;
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+function isStandaloneMode() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+  const ua = navigator.userAgent || "";
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  updateInstallButtonState();
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  updateInstallButtonState();
+  logEvent("安裝PWA成功");
+});
+
+function updateInstallButtonState() {
+  const btn = document.getElementById("installAppBtn");
+  if (!btn) return;
+  if (isStandaloneMode()) {
+    btn.style.display = "none";
+  } else {
+    btn.style.display = "inline-flex";
+  }
+}
+
+async function triggerInstallApp() {
+  logEvent("點擊安裝APP");
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") {
+      deferredInstallPrompt = null;
+      updateInstallButtonState();
+    }
+    return;
+  }
+  // iOS Safari 或不支援自動彈窗的瀏覽器，顯示圖文引導視窗
+  const modal = document.getElementById("iosInstallModal");
+  if (modal) modal.classList.add("open");
+}
+
+function closeIosInstallModal(e) {
+  const modal = document.getElementById("iosInstallModal");
+  if (modal) modal.classList.remove("open");
+}
+
+// =========================================================
+// 數據統計輔助
+// =========================================================
 function logEvent(action, extra = "") {
   if (typeof window.trackUsage === "function" && STORIES[currentStoryIdx]) {
     const storyTitle = STORIES[currentStoryIdx].title;
@@ -32,8 +99,40 @@ function logEvent(action, extra = "") {
   }
 }
 
+// =========================================================
+// 音訊播放事件與完整原音時間軸計算
+// =========================================================
+function formatTimeMMSS(sec) {
+  if (!sec || !isFinite(sec) || sec < 0) return "00:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function getStoryTimelineMeta(story) {
+  // 計算三幕各自的預估秒數與累計偏移，用於完整原音自動跨幕翻頁與卡拉OK高亮
+  const sceneDurations = story.scenes.map(sc => {
+    const sents = sc.sentences || [];
+    return sents.length ? (sents[sents.length - 1].end + 0.6) : 30;
+  });
+  const offsets = [0, sceneDurations[0], sceneDurations[0] + sceneDurations[1]];
+  const totalEstimated = sceneDurations[0] + sceneDurations[1] + sceneDurations[2];
+  return { sceneDurations, offsets, totalEstimated };
+}
+
+sharedAudio.addEventListener("loadedmetadata", () => {
+  if (isPlayingOfficialFull) {
+    document.getElementById("fullTotalTime").textContent = formatTimeMMSS(sharedAudio.duration);
+  }
+});
+
 sharedAudio.addEventListener("ended", () => {
   clearSentenceHighlight();
+  if (isPlayingOfficialFull) {
+    isPlayingOfficialFull = false;
+    updateFullAudioUI(0, sharedAudio.duration || 0);
+    return;
+  }
   if (currentOnEnded) {
     const cb = currentOnEnded;
     currentOnEnded = null;
@@ -42,10 +141,68 @@ sharedAudio.addEventListener("ended", () => {
 });
 
 sharedAudio.addEventListener("timeupdate", () => {
-  if (!sharedAudio.paused && !sharedAudio.ended) {
+  if (sharedAudio.paused || sharedAudio.ended) return;
+
+  if (isPlayingOfficialFull) {
+    updateOfficialFullSync();
+  } else {
     updateSentenceSync();
   }
 });
+
+function updateFullAudioUI(currentSec, totalSec) {
+  const playBtn = document.getElementById("fullAudioPlayBtn");
+  const curEl = document.getElementById("fullCurrentTime");
+  const totEl = document.getElementById("fullTotalTime");
+  const slider = document.getElementById("fullProgressSlider");
+
+  if (playBtn) {
+    playBtn.textContent = (isPlayingOfficialFull && !sharedAudio.paused)
+      ? "⏸️ 暫停完整原音"
+      : "🎧 完整原音播放";
+    playBtn.classList.toggle("playing", isPlayingOfficialFull && !sharedAudio.paused);
+  }
+  if (curEl) curEl.textContent = formatTimeMMSS(currentSec);
+  if (totEl && totalSec && isFinite(totalSec)) {
+    totEl.textContent = formatTimeMMSS(totalSec);
+  }
+  if (slider && totalSec && isFinite(totalSec) && totalSec > 0) {
+    slider.value = ((currentSec / totalSec) * 100).toFixed(1);
+  }
+}
+
+function updateOfficialFullSync() {
+  const story = STORIES[currentStoryIdx];
+  if (!story) return;
+
+  const currentTime = sharedAudio.currentTime;
+  const actualDuration = sharedAudio.duration;
+  updateFullAudioUI(currentTime, actualDuration);
+
+  const meta = getStoryTimelineMeta(story);
+  const scale = (actualDuration && isFinite(actualDuration) && actualDuration > 0)
+    ? (actualDuration / meta.totalEstimated)
+    : 1.0;
+
+  // 判斷目前秒數落在哪一幕
+  let targetSceneIdx = 0;
+  if (currentTime >= meta.offsets[2] * scale) {
+    targetSceneIdx = 2;
+  } else if (currentTime >= meta.offsets[1] * scale) {
+    targetSceneIdx = 1;
+  }
+
+  if (targetSceneIdx !== currentSceneIdx) {
+    currentSceneIdx = targetSceneIdx;
+    lastActiveSentIdx = -1;
+    renderView(false);
+  }
+
+  // 計算在該幕內的相對秒數並同步高亮句子
+  const sceneLocalTime = Math.max(0, currentTime - meta.offsets[targetSceneIdx] * scale);
+  const sentences = story.scenes[targetSceneIdx].sentences || [];
+  highlightSentenceByLocalTime(sentences, sceneLocalTime, scale);
+}
 
 function clearSentenceHighlight() {
   lastActiveSentIdx = -1;
@@ -54,32 +211,21 @@ function clearSentenceHighlight() {
   });
 }
 
-function updateSentenceSync() {
-  const story = STORIES[currentStoryIdx];
-  if (!story) return;
-  const scene = story.scenes[currentSceneIdx];
-  const sentences = scene.sentences || [];
+function highlightSentenceByLocalTime(sentences, localTime, scale) {
   if (!sentences.length) return;
-
-  const currentTime = sharedAudio.currentTime;
-  const actualDuration = sharedAudio.duration;
-  const estimatedTotal = sentences[sentences.length - 1].end + 0.35;
-
-  const scale = (actualDuration && isFinite(actualDuration) && actualDuration > 0)
-    ? (actualDuration / estimatedTotal)
-    : 1.0;
+  const estSceneEnd = sentences[sentences.length - 1].end + 0.35;
 
   let activeSentIdx = -1;
   for (let i = 0; i < sentences.length; i++) {
     const sStart = sentences[i].start * scale;
-    const sEnd = (i < sentences.length - 1 ? sentences[i + 1].start : estimatedTotal) * scale;
-    if (currentTime >= sStart && currentTime < sEnd) {
+    const sEnd = (i < sentences.length - 1 ? sentences[i + 1].start : estSceneEnd) * scale;
+    if (localTime >= sStart && localTime < sEnd) {
       activeSentIdx = i;
       break;
     }
   }
 
-  if (activeSentIdx === -1 && currentTime >= sentences[sentences.length - 1].start * scale) {
+  if (activeSentIdx === -1 && localTime >= sentences[sentences.length - 1].start * scale) {
     activeSentIdx = sentences.length - 1;
   }
 
@@ -101,6 +247,94 @@ function updateSentenceSync() {
   }
 }
 
+function updateSentenceSync() {
+  const story = STORIES[currentStoryIdx];
+  if (!story) return;
+  const scene = story.scenes[currentSceneIdx];
+  const sentences = scene.sentences || [];
+  if (!sentences.length) return;
+
+  const currentTime = sharedAudio.currentTime;
+  const actualDuration = sharedAudio.duration;
+  const estimatedTotal = sentences[sentences.length - 1].end + 0.35;
+
+  const scale = (actualDuration && isFinite(actualDuration) && actualDuration > 0)
+    ? (actualDuration / estimatedTotal)
+    : 1.0;
+
+  highlightSentenceByLocalTime(sentences, currentTime, scale);
+}
+
+// =========================================================
+// 官方完整原音播放控制（Lyndsey 女聲完整 MP3）
+// =========================================================
+function toggleOfficialFullAudio() {
+  const story = STORIES[currentStoryIdx];
+  if (!story || !story.fullAudio) return;
+
+  // 若正在播放完整原音，則切換暫停／繼續
+  if (isPlayingOfficialFull && sharedAudio.src.includes(story.fullAudio)) {
+    if (sharedAudio.paused) {
+      sharedAudio.playbackRate = speechRate;
+      sharedAudio.play();
+      updateFullAudioUI(sharedAudio.currentTime, sharedAudio.duration);
+    } else {
+      sharedAudio.pause();
+      updateFullAudioUI(sharedAudio.currentTime, sharedAudio.duration);
+    }
+    return;
+  }
+
+  // 全新開始播放完整原音
+  stopAudio();
+  isPlayingOfficialFull = true;
+  currentSceneIdx = 0;
+  renderView();
+
+  sharedAudio.src = story.fullAudio;
+  sharedAudio.playbackRate = speechRate;
+  updateFullAudioUI(0, 0);
+
+  sharedAudio.play().then(() => {
+    updateFullAudioUI(0, sharedAudio.duration);
+    logEvent("播放完整原音", `${speechRate}x`);
+  }).catch(() => {
+    isPlayingOfficialFull = false;
+    updateFullAudioUI(0, 0);
+    // 若尚未放入 full_storyX.mp3 檔案，自動平滑降級為三幕連播
+    playFullStory();
+  });
+}
+
+function seekOfficialFullAudio(percentVal) {
+  const story = STORIES[currentStoryIdx];
+  if (!story || !story.fullAudio) return;
+
+  const pct = parseFloat(percentVal) / 100;
+  if (!isPlayingOfficialFull || !sharedAudio.src.includes(story.fullAudio)) {
+    stopAudio();
+    isPlayingOfficialFull = true;
+    sharedAudio.src = story.fullAudio;
+    sharedAudio.playbackRate = speechRate;
+    sharedAudio.addEventListener("loadedmetadata", () => {
+      if (sharedAudio.duration && isFinite(sharedAudio.duration)) {
+        sharedAudio.currentTime = sharedAudio.duration * pct;
+      }
+      sharedAudio.play();
+    }, { once: true });
+    sharedAudio.load();
+    return;
+  }
+
+  if (sharedAudio.duration && isFinite(sharedAudio.duration)) {
+    sharedAudio.currentTime = sharedAudio.duration * pct;
+    updateOfficialFullSync();
+  }
+}
+
+// =========================================================
+// 畫面渲染與單字點擊
+// =========================================================
 function formatSentenceHTML(sentenceRawText) {
   return sentenceRawText.replace(/\{([^}]+)\}/g, (match, word) => {
     const escapedWord = word.replace(/'/g, "\\'");
@@ -108,7 +342,7 @@ function formatSentenceHTML(sentenceRawText) {
   });
 }
 
-function renderView() {
+function renderView(resetScroll = true) {
   if (!STORIES.length) return;
   const story = STORIES[currentStoryIdx];
   const scene = story.scenes[currentSceneIdx];
@@ -132,6 +366,11 @@ function renderView() {
   document.getElementById("sceneImage").src = scene.image;
   document.getElementById("sceneLabel").textContent = scene.caption;
 
+  const fullTitleEl = document.getElementById("fullAudioTitle");
+  if (fullTitleEl) {
+    fullTitleEl.textContent = `${story.fullAudioLabel || "官方完整原音示範"}｜全篇三幕自動翻頁跟讀`;
+  }
+
   const sentences = scene.sentences || [];
   let sentencesHTML = "";
   if (sentences.length > 0) {
@@ -147,8 +386,10 @@ function renderView() {
   document.getElementById("chineseText").textContent = scene.zh;
   document.getElementById("coachingTip").textContent = scene.tip;
 
-  const readingBox = document.querySelector(".reading-box");
-  if (readingBox) readingBox.scrollTop = 0;
+  if (resetScroll) {
+    const readingBox = document.querySelector(".reading-box");
+    if (readingBox) readingBox.scrollTop = 0;
+  }
 }
 
 function handleImgError(imgEl) {
@@ -161,11 +402,24 @@ function selectStory(idx) {
   stopAudio();
   currentStoryIdx = idx;
   currentSceneIdx = 0;
+  document.getElementById("fullTotalTime").textContent = "--:--";
   renderView();
   logEvent("切換故事");
 }
 
 function selectScene(idx) {
+  // 若正在播放完整原音，點擊上方三幕按鈕可直接跳轉至完整原音的該幕時間點
+  if (isPlayingOfficialFull && sharedAudio.duration && isFinite(sharedAudio.duration)) {
+    const story = STORIES[currentStoryIdx];
+    const meta = getStoryTimelineMeta(story);
+    const ratio = meta.offsets[idx] / meta.totalEstimated;
+    sharedAudio.currentTime = sharedAudio.duration * ratio;
+    currentSceneIdx = idx;
+    lastActiveSentIdx = -1;
+    renderView();
+    return;
+  }
+
   stopAudio();
   currentSceneIdx = idx;
   renderView();
@@ -225,12 +479,25 @@ function playSceneAudio(sceneIdx, onEndedCallback, startAtRatio = 0) {
 }
 
 function playFromSentence(sentIdx) {
-  const scene = STORIES[currentStoryIdx].scenes[currentSceneIdx];
+  const story = STORIES[currentStoryIdx];
+  const scene = story.scenes[currentSceneIdx];
   const sentences = scene.sentences || [];
   if (!sentences[sentIdx]) {
     playCurrentScene();
     return;
   }
+
+  // 若目前處於完整原音模式，直接跳轉完整原音到該句秒數
+  if (isPlayingOfficialFull && sharedAudio.duration && isFinite(sharedAudio.duration)) {
+    const meta = getStoryTimelineMeta(story);
+    const targetSec = meta.offsets[currentSceneIdx] + sentences[sentIdx].start;
+    const ratio = Math.min(0.98, Math.max(0, targetSec / meta.totalEstimated));
+    sharedAudio.currentTime = sharedAudio.duration * ratio;
+    if (sharedAudio.paused) sharedAudio.play();
+    updateOfficialFullSync();
+    return;
+  }
+
   isPlayingFullStory = false;
   updatePlayButtons();
   const estimatedTotal = sentences[sentences.length - 1].end + 0.35;
@@ -263,12 +530,16 @@ function fallbackTTS(text, onEndedCallback) {
 
 function playCurrentScene() {
   isPlayingFullStory = false;
+  isPlayingOfficialFull = false;
+  updateFullAudioUI(0, 0);
   updatePlayButtons();
   playSceneAudio(currentSceneIdx, null, 0);
   logEvent("播放示範", `${speechRate}x`);
 }
 
 function playFullStory() {
+  isPlayingOfficialFull = false;
+  updateFullAudioUI(0, 0);
   isPlayingFullStory = true;
   updatePlayButtons();
   currentSceneIdx = 0;
@@ -299,7 +570,11 @@ function playFullStory() {
 function stopAudio(resetFullFlag = true) {
   if (resetFullFlag) {
     isPlayingFullStory = false;
+    isPlayingOfficialFull = false;
     updatePlayButtons();
+    updateFullAudioUI(0, 0);
+    const slider = document.getElementById("fullProgressSlider");
+    if (slider) slider.value = 0;
   }
   currentOnEnded = null;
   clearSentenceHighlight();
@@ -312,7 +587,9 @@ function stopAudio(resetFullFlag = true) {
 
 function updatePlayButtons() {
   const playAllBtn = document.getElementById("playAllBtn");
-  playAllBtn.textContent = isPlayingFullStory ? "🔄 三幕連播中..." : "▶️ 全篇三幕連播";
+  if (playAllBtn) {
+    playAllBtn.textContent = isPlayingFullStory ? "🔄 分幕連播中..." : "▶️ 分幕三幕連播";
+  }
 }
 
 function speakWord(word) {
@@ -326,6 +603,9 @@ function speakWord(word) {
   }
 }
 
+// =========================================================
+// 學生自主錄音與回傳 LINE
+// =========================================================
 async function toggleRecording() {
   const recordBtn = document.getElementById("recordBtn");
   const statusEl = document.getElementById("recordStatus");
@@ -422,6 +702,9 @@ async function shareRecordingToLine() {
   alert(`錄音檔「${fileName}」已儲存到您的下載資料夾！\n\n請打開 LINE 聊天室，直接把這個音檔拖曳進去（或點選迴紋針傳送檔案）即可回傳給老師囉！`);
 }
 
+// =========================================================
+// 左右滑動手勢切換幕次
+// =========================================================
 (function enableSwipeGesture() {
   const swipeEl = document.getElementById("swipeArea");
   if (!swipeEl) return;
@@ -449,4 +732,6 @@ async function shareRecordingToLine() {
 if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => {};
 }
+
+updateInstallButtonState();
 renderView();

@@ -698,3 +698,225 @@ header p {
     justify-content: center;
   }
 }
+
+
+/* =========================================================
+   PWA 一鍵安裝 APP 按鈕與引導視窗樣式
+   ========================================================= */
+.header-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.btn-install-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #4a6b53 0%, #36523e 100%);
+  color: #ffffff;
+  border: 1.5px solid #2e4635;
+  border-radius: 999px;
+  padding: 8px 16px;
+  min-height: 40px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(74, 107, 83, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-install-app:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(74, 107, 83, 0.36);
+}
+
+.btn-install-app:active {
+  transform: scale(0.97);
+}
+
+.pwa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 27, 20, 0.62);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 9999;
+  backdrop-filter: blur(3px);
+}
+
+.pwa-modal-backdrop.open {
+  display: flex;
+}
+
+.pwa-modal {
+  background: var(--card-bg);
+  border: 2px solid var(--border-soft);
+  border-radius: 20px;
+  max-width: 440px;
+  width: 100%;
+  padding: 20px 22px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+  animation: modalPop 0.2s ease-out;
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.pwa-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border-soft);
+}
+
+.pwa-modal-header h3 {
+  font-size: 1.12rem;
+  color: var(--ink-dark);
+}
+
+.pwa-close-btn {
+  background: #efe6d5;
+  border: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  cursor: pointer;
+}
+
+.pwa-modal-body {
+  padding: 14px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.94rem;
+  color: var(--ink-dark);
+}
+
+.pwa-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #f6efe2;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.step-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* =========================================================
+   官方完整原音連播器（Full Audio Bar）
+   ========================================================= */
+.full-audio-bar {
+  background: linear-gradient(90deg, #eef4ef 0%, #f7f1e3 100%);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 12px 22px;
+}
+
+.full-audio-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-full-play {
+  flex-shrink: 0;
+  background: #2f5d46;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 16px;
+  min-height: 44px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(47, 93, 70, 0.22);
+  transition: all 0.18s ease;
+}
+
+.btn-full-play:hover {
+  background: #234735;
+}
+
+.btn-full-play.playing {
+  background: var(--accent-ochre);
+}
+
+.full-audio-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.full-audio-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #2c4232;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.full-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.time-label {
+  font-size: 0.8rem;
+  font-family: monospace;
+  font-weight: 700;
+  color: var(--ink-muted);
+  min-width: 38px;
+}
+
+.full-progress-slider {
+  flex: 1;
+  accent-color: var(--accent-green);
+  height: 6px;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .full-audio-bar {
+    padding: 12px 14px;
+  }
+
+  .full-audio-info {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .btn-full-play {
+    width: 100%;
+  }
+}

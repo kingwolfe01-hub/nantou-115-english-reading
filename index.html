@@ -4,13 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>南投縣 115 學年度國小英語朗讀比賽｜經典繪本互動教練</title>
+
+  <!-- PWA App 設定（Android / iOS 加入主畫面全螢幕啟動） -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#4a6b53" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="南投英語朗讀" />
+  <link rel="apple-touch-icon" href="images/icon-192.png" />
+
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
 <header>
-  <h1>📖 南投縣 115 學年度國小英語朗讀比賽｜互動繪本教練</h1>
-  <p>左右滑動圖片換幕・點擊虛線單字聽發音・錄音可一鍵回傳 LINE</p>
+  <div class="header-top-bar">
+    <h1>📖 南投縣 115 學年度國小英語朗讀比賽｜互動繪本教練</h1>
+    <button class="btn-install-app" id="installAppBtn" onclick="triggerInstallApp()">
+      📲 安裝成手機／平板 APP
+    </button>
+  </div>
+  <p>左右滑動圖片換幕・點擊虛線單字聽發音・支援官方完整原音連播與 LINE 錄音回傳</p>
 </header>
 
 <!-- 三篇故事切換分頁 -->
@@ -35,6 +50,23 @@
           <button class="speed-btn active" id="speedNormal" onclick="setRate(1.0)">🐇 1.0x 正常</button>
         </div>
         <button class="btn btn-outline btn-compact" onclick="toggleTranslation()" id="transToggleBtn">隱藏中文</button>
+      </div>
+    </div>
+
+    <!-- 官方完整原音播放器（整合 Lyndsey 三篇完整 MP3 音檔） -->
+    <div class="full-audio-bar" id="fullAudioBar">
+      <div class="full-audio-info">
+        <button class="btn btn-full-play" id="fullAudioPlayBtn" onclick="toggleOfficialFullAudio()">
+          🎧 完整原音播放
+        </button>
+        <div class="full-audio-meta">
+          <span class="full-audio-title" id="fullAudioTitle">官方完整女聲示範 (Lyndsey)｜全篇三幕自動翻頁跟讀</span>
+          <div class="full-progress-wrap">
+            <span class="time-label" id="fullCurrentTime">00:00</span>
+            <input type="range" class="full-progress-slider" id="fullProgressSlider" min="0" max="100" value="0" step="0.1" oninput="seekOfficialFullAudio(this.value)" />
+            <span class="time-label" id="fullTotalTime">--:--</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -71,7 +103,7 @@
         <!-- 示範朗讀控制列 -->
         <div class="action-bar">
           <button class="btn btn-primary" id="playSceneBtn" onclick="playCurrentScene()">🔊 播放本幕示範</button>
-          <button class="btn btn-ochre" id="playAllBtn" onclick="playFullStory()">▶️ 全篇三幕連播</button>
+          <button class="btn btn-ochre" id="playAllBtn" onclick="playFullStory()">▶️ 分幕三幕連播</button>
           <button class="btn btn-outline" onclick="stopAudio()">⏹️ 停止</button>
         </div>
 
@@ -95,11 +127,11 @@
   </section>
 </main>
 
-<!-- 頁尾公益教學服務支援卡片（方案一 + HESS LOGO） -->
+<!-- 頁尾公益教學服務支援卡片 -->
 <footer class="support-footer">
   <div class="support-card">
     <div class="hess-logo-wrap">
-      <img src="images/hess_logo.png" alt="HESS 何嘉仁標誌" />
+      <img src="images/hess_logo.png" alt="HESS 何嘉仁標誌" onerror="this.style.display='none'" />
     </div>
     <div class="support-content">
       <div class="support-badge">🌱 免費教學資源分享｜陪伴南投孩子快樂學英語</div>
@@ -115,6 +147,32 @@
     </div>
   </div>
 </footer>
+
+<!-- iOS / 手動加入主畫面引導彈窗 -->
+<div class="pwa-modal-backdrop" id="iosInstallModal" onclick="closeIosInstallModal(event)">
+  <div class="pwa-modal" onclick="event.stopPropagation()">
+    <div class="pwa-modal-header">
+      <h3>📲 將繪本教練加入手機／平板主畫面</h3>
+      <button class="pwa-close-btn" onclick="closeIosInstallModal()">✕</button>
+    </div>
+    <div class="pwa-modal-body">
+      <p>安裝後就像一般 APP 一樣，點擊桌面圖示即可全螢幕開啟練習，無需每次重新輸入網址！</p>
+      <div class="pwa-step">
+        <span class="step-num">1</span>
+        <div>點擊瀏覽器下方（或右上角）的 <strong>「分享」按鈕（方框向上箭頭 ⬆️）</strong></div>
+      </div>
+      <div class="pwa-step">
+        <span class="step-num">2</span>
+        <div>向下滑動選單，點選 <strong>「加入主畫面」➕</strong></div>
+      </div>
+      <div class="pwa-step">
+        <span class="step-num">3</span>
+        <div>點擊右上角 <strong>「新增」</strong>，桌面就會出現「南投英語朗讀」APP 圖示囉！</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="closeIosInstallModal()">我知道了！</button>
+  </div>
+</div>
 
 <script src="js/stories-data.js"></script>
 <script src="js/analytics.js"></script>

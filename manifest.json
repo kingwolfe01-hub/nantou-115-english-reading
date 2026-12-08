@@ -1,0 +1,25 @@
+{
+  "name": "南投縣115國小英語朗讀比賽｜互動繪本教練",
+  "short_name": "南投英語朗讀",
+  "description": "南投縣 115 學年度國小英語朗讀比賽官方三篇繪本互動教練，支援完整原音連播、逐句跟讀與錄音回傳 LINE。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f3e8",
+  "theme_color": "#4a6b53",
+  "icons": [
+    {
+      "src": "images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
