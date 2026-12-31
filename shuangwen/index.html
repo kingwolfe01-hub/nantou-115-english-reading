@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>南投縣爽文國小｜英語說故事互動繪本教練</title>
+
+  <!-- PWA App 設定（Android / iOS 加入主畫面全螢幕啟動） -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#4a6b53" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="爽文英語說故事" />
+  <link rel="apple-touch-icon" href="../images/icon-192.png" />
+
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<!-- 行動端專屬 PWA 安裝橫幅（僅在未安裝的手機／平板顯示，自動區分 LINE / Android / iOS） -->
+<div class="pwa-install-banner" id="pwaInstallBanner" style="display: none;">
+  <div class="pwa-banner-left">
+    <img src="../images/icon-192.png" alt="APP 圖示" class="pwa-banner-icon" />
+    <div class="pwa-banner-text">
+      <strong id="pwaBannerTitle">加到主畫面當成 APP 使用</strong>
+      <span id="pwaBannerDesc">全螢幕練習免網址列，隨時一鍵開啟</span>
+    </div>
+  </div>
+  <div class="pwa-banner-actions">
+    <button class="btn-install-app" id="installAppBtn" onclick="triggerInstallApp()">📲 一鍵安裝</button>
+    <button class="pwa-banner-close" onclick="dismissInstallBanner()" aria-label="關閉提示">✕</button>
+  </div>
+</div>
+
+<header>
+  <h1>📖 南投縣爽文國小｜英語說故事互動繪本教練</h1>
+  <p>左右滑動圖片換幕・點擊虛線單字聽發音・點擊任意句子跟讀・支援錄音回傳 LINE</p>
+</header>
+
+<main class="container">
+  <section class="storybook-card">
+    <!-- 故事標頭與全局控制 -->
+    <div class="story-header">
+      <div class="story-title-group">
+        <h2 id="storyTitle">The Squirrel Who Forgot Where He Hid His Nuts</h2>
+        <span id="storySubtitle">南投縣爽文國小英語說故事｜主題寓意：每一個錯誤，都可能為未來種下美好的種子</span>
+      </div>
+
+      <div class="global-controls">
+        <div class="speed-group" title="調整朗讀語速">
+          <button class="speed-btn" id="speedSlow" onclick="setRate(0.75)">🐢 0.75x 慢速</button>
+          <button class="speed-btn active" id="speedNormal" onclick="setRate(1.0)">🐇 1.0x 正常</button>
+        </div>
+        <button class="btn btn-outline btn-compact" onclick="toggleTranslation()" id="transToggleBtn">隱藏中文</button>
+      </div>
+    </div>
+
+    <!-- 全篇示範音檔純播放器（獨立播放，播放時可自由切換幕次對照） -->
+    <div class="full-audio-bar" id="fullAudioBar">
+      <div class="full-audio-info">
+        <button class="btn btn-full-play" id="fullAudioPlayBtn" onclick="toggleRealVoiceAudio()">
+          🎧 全篇示範音檔播放
+        </button>
+        <div class="full-audio-meta">
+          <span class="full-audio-title" id="fullAudioTitle">完整示範音檔｜全篇純音檔播放（可自由翻頁對照）</span>
+          <div class="full-progress-wrap">
+            <span class="time-label" id="fullCurrentTime">00:00</span>
+            <input type="range" class="full-progress-slider" id="fullProgressSlider" min="0" max="100" value="0" step="0.1" oninput="seekRealVoiceAudio(this.value)" />
+            <span class="time-label" id="fullTotalTime">--:--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 左圖右文主舞台 -->
+    <div class="stage-grid">
+      <!-- 左側繪本插畫 -->
+      <div class="illustration-frame" id="swipeArea">
+        <img id="sceneImage" src="images/squirrel_1.jpg" alt="故事情境插畫" onerror="handleImgError(this)" />
+        <div class="swipe-hint">👈 左右滑動插畫切換上一幕／下一幕 👉</div>
+        <div class="scene-caption">
+          <span id="sceneLabel">第一幕：秋天來臨，小松鼠 Sammy 忙著把橡實藏進秘密基地</span>
+          <div class="scene-nav">
+            <button class="btn btn-outline btn-nav" onclick="prevScene()">◀ 上一幕</button>
+            <button class="btn btn-outline btn-nav" onclick="nextScene()">下一幕 ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側課文與朗讀教練區 -->
+      <div class="text-panel">
+        <!-- 三幕快速切換鈕 -->
+        <div class="scene-pills" id="scenePills">
+          <button class="scene-pill active" onclick="selectScene(0)">第一幕 (起)</button>
+          <button class="scene-pill" onclick="selectScene(1)">第二幕 (承)</button>
+          <button class="scene-pill" onclick="selectScene(2)">第三幕 (合)</button>
+        </div>
+
+        <!-- 課文閱讀框 -->
+        <div class="reading-box">
+          <div class="english-text" id="englishText"></div>
+          <div class="chinese-translation" id="chineseText"></div>
+        </div>
+
+        <!-- 示範朗讀控制列 -->
+        <div class="action-bar">
+          <button class="btn btn-primary" id="playSceneBtn" onclick="playCurrentScene()">🔊 播放本幕示範</button>
+          <button class="btn btn-ochre" id="playAllBtn" onclick="playFullStory()">▶️ 分幕三幕連播</button>
+          <button class="btn btn-outline" onclick="stopAudio()">⏹️ 停止</button>
+        </div>
+
+        <!-- 學生自主錄音、回放與傳送 LINE -->
+        <div class="recorder-box">
+          <div class="recorder-header">
+            <strong>🎙️ 自我朗讀錄音與回傳</strong>
+            <span class="recorder-status" id="recordStatus">按下錄音鍵大聲唸唸看！</span>
+          </div>
+          <div class="recorder-actions">
+            <button class="btn btn-record" id="recordBtn" onclick="toggleRecording()">● 開始錄音</button>
+            <button class="btn btn-outline" id="playRecordBtn" onclick="playRecording()" disabled>🎧 聽我的聲音</button>
+            <button class="btn btn-line" id="shareLineBtn" onclick="shareRecordingToLine()" disabled>📤 傳送錄音到 LINE</button>
+          </div>
+        </div>
+
+        <!-- 比賽說故事技巧提示 -->
+        <div class="coaching-tip" id="coachingTip"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 頁尾公益教學服務支援卡片 -->
+<footer class="support-footer">
+  <div class="support-card">
+    <div class="hess-logo-wrap">
+      <img src="../images/hess_logo.png" alt="HESS 何嘉仁標誌" onerror="this.style.display='none'" />
+    </div>
+    <div class="support-content">
+      <div class="support-badge">🌱 免費教學資源分享｜陪伴南投縣爽文國小孩子快樂學英語</div>
+      <p class="support-desc">
+        本互動繪本練習工具由 <strong>何嘉仁南投經銷商 — 鍠嘉文化教育用品</strong> 免費製作提供，歡迎爽文國小師生自由運用於課堂教學與賽前練習。<br />
+        教學或備賽上有任何需要協助的地方，隨時歡迎與我們聯繫，我們很樂意為您服務！
+      </p>
+      <div class="contact-pills">
+        <span class="contact-label">📞 服務夥伴：</span>
+        <a class="tel-pill" href="tel:0932963404">Louis 0932-963-404</a>
+        <a class="tel-pill" href="tel:0932963364">Eva 0932-963-364</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- PWA 安裝引導彈窗（自動依 LINE / iOS / Android 顯示對應正確步驟） -->
+<div class="pwa-modal-backdrop" id="pwaGuideModal" onclick="closePwaGuideModal(event)">
+  <div class="pwa-modal" onclick="event.stopPropagation()">
+    <div class="pwa-modal-header">
+      <h3 id="pwaModalTitle">📲 加入手機／平板主畫面</h3>
+      <button class="pwa-close-btn" onclick="closePwaGuideModal()">✕</button>
+    </div>
+    <div class="pwa-modal-body" id="pwaModalBody"></div>
+    <div class="pwa-modal-footer">
+      <button class="btn btn-outline" id="copyUrlBtn" style="display:none; width:100%; margin-bottom:8px;" onclick="copyCurrentUrl()">📋 一鍵複製網頁網址</button>
+      <button class="btn btn-primary" style="width:100%;" onclick="closePwaGuideModal()">我知道了！</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.APP_CONFIG = {
+    appName: "爽文英語說故事",
+    shareTitlePrefix: "南投縣爽文國小英語說故事練習",
+    fullAudioPlayLabel: "🎧 全篇示範音檔播放",
+    fullAudioPauseLabel: "⏸️ 暫停示範音檔",
+    fullAudioErrorMsg: "找不到完整示範音檔（請確認 shuangwen/audio/full_story.mp3 是否存在）。"
+  };
+</script>
+<script src="js/stories-data.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/app.js"></script>
+</body>
+</html>

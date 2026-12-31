@@ -3,6 +3,7 @@
 // =========================================================
 
 const STORIES = window.STORIES_DATA || [];
+const APP_CONFIG = window.APP_CONFIG || {};
 
 let currentStoryIdx = 0;
 let currentSceneIdx = 0;
@@ -159,7 +160,7 @@ async function triggerInstallApp() {
       </div>
       <div class="pwa-step">
         <span class="step-num">3</span>
-        <div>點擊右上角 <strong>「新增」</strong>，桌面就會出現「南投英語朗讀」圖示囉！</div>
+        <div>點擊右上角 <strong>「新增」</strong>，桌面就會出現「${APP_CONFIG.appName || "南投英語朗讀"}」圖示囉！</div>
       </div>
     `;
   } else {
@@ -262,8 +263,8 @@ function updateFullAudioUI(currentSec, totalSec) {
 
   if (playBtn) {
     playBtn.textContent = (isPlayingRealVoice && !sharedAudio.paused)
-      ? "⏸️ 暫停真人音檔"
-      : "🎧 真人音檔播放";
+      ? (APP_CONFIG.fullAudioPauseLabel || "⏸️ 暫停真人音檔")
+      : (APP_CONFIG.fullAudioPlayLabel || "🎧 真人音檔播放");
     playBtn.classList.toggle("playing", isPlayingRealVoice && !sharedAudio.paused);
   }
   if (curEl) curEl.textContent = formatTimeMMSS(currentSec);
@@ -369,7 +370,7 @@ function toggleRealVoiceAudio() {
   }).catch(() => {
     isPlayingRealVoice = false;
     updateFullAudioUI(0, 0);
-    alert("找不到真人音檔（請確認 audio 資料夾內已放入 full_story1~3.mp3）。");
+    alert(APP_CONFIG.fullAudioErrorMsg || "找不到真人音檔（請確認 audio 資料夾內已放入 full_story1~3.mp3）。");
   });
 }
 
@@ -495,7 +496,8 @@ function prevScene() {
 }
 
 function nextScene() {
-  if (currentSceneIdx < 2) selectScene(currentSceneIdx + 1);
+  const maxSceneIdx = (STORIES[currentStoryIdx]?.scenes?.length || 3) - 1;
+  if (currentSceneIdx < maxSceneIdx) selectScene(currentSceneIdx + 1);
 }
 
 function setRate(rate) {
@@ -601,8 +603,10 @@ function playFullStory() {
   renderView();
   logEvent("全篇連播", `${speechRate}x`);
 
+  const totalScenes = STORIES[currentStoryIdx]?.scenes?.length || 3;
+
   function playNextInSequence(idx) {
-    if (!isPlayingFullStory || idx >= 3) {
+    if (!isPlayingFullStory || idx >= totalScenes) {
       isPlayingFullStory = false;
       updatePlayButtons();
       return;
@@ -610,7 +614,7 @@ function playFullStory() {
     currentSceneIdx = idx;
     renderView();
     playSceneAudio(idx, () => {
-      if (isPlayingFullStory && idx + 1 < 3) {
+      if (isPlayingFullStory && idx + 1 < totalScenes) {
         setTimeout(() => playNextInSequence(idx + 1), 700);
       } else {
         isPlayingFullStory = false;
@@ -727,7 +731,9 @@ async function shareRecordingToLine() {
   const sceneNum = recordedSceneIdx + 1;
   const ext = recordedMimeType.includes("webm") ? "webm" : (recordedMimeType.includes("ogg") ? "ogg" : "m4a");
   const fileName = `${storyTag}_第${sceneNum}幕_朗讀錄音.${ext}`;
-  const shareTitle = `南投縣115英語朗讀練習 - 第${recordedStoryIdx + 1}篇 第${sceneNum}幕`;
+  const shareTitle = APP_CONFIG.shareTitlePrefix
+    ? `${APP_CONFIG.shareTitlePrefix} - 第${sceneNum}幕`
+    : `南投縣115英語朗讀練習 - 第${recordedStoryIdx + 1}篇 第${sceneNum}幕`;
   const shareText = `老師您好，這是我練習「${STORIES[recordedStoryIdx].title}」第 ${sceneNum} 幕的英語朗讀錄音，請您指導！`;
 
   const audioFile = new File([recordedBlob], fileName, { type: recordedMimeType });
