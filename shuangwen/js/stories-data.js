@@ -1,13 +1,13 @@
 // =========================================================
 // 南投縣爽文國小英語說故事互動繪本｜故事資料庫（含卡拉OK跟讀時間軸）
-// 篇目：The Squirrel Who Forgot Where He Hid His Nuts（共三幕）
+// 篇目：The Squirrel Who Forgot Where He Hid His Nuts（共三幕・朗讀比賽語調版）
 // =========================================================
 
 window.STORIES_DATA = [
   {
     "shortName": "爽文國小_TheSquirrelWhoForgotWhereHeHidHisNuts",
     "fullAudio": "audio/full_story.mp3",
-    "fullAudioLabel": "完整示範音檔 (AI 美式英語說故事女聲)",
+    "fullAudioLabel": "比賽朗讀示範音檔 (說故事語調強化版)",
     "title": "The Squirrel Who Forgot Where He Hid His Nuts",
     "subtitle": "南投縣爽文國小英語說故事｜主題寓意：每一個錯誤，都可能為未來種下美好的種子",
     "scenes": [
@@ -22,83 +22,83 @@ window.STORIES_DATA = [
         "sentences": [
           {
             "text": "Good morning, {honorable} judges, teachers, and dear friends.",
-            "start": 0.1,
-            "end": 3.93
+            "start": 0.0,
+            "end": 4.49
           },
           {
             "text": "Today, I’m going to tell you a story about a very silly, yet very lucky {squirrel}.",
-            "start": 4.85,
-            "end": 9.68
+            "start": 5.24,
+            "end": 11.46
           },
           {
             "text": "The title of my story is: The Squirrel Who Forgot Where He Hid His Nuts.",
-            "start": 10.6,
-            "end": 14.76
+            "start": 12.11,
+            "end": 17.18
           },
           {
             "text": "Deep in the green forest lived a little squirrel named Sammy.",
-            "start": 15.68,
-            "end": 18.98
+            "start": 18.13,
+            "end": 22.44
           },
           {
             "text": "Sammy loved {acorns} more than anything in the world!",
-            "start": 19.89,
-            "end": 22.65
+            "start": 23.04,
+            "end": 26.36
           },
           {
             "text": "“Crunchy, munchy, yummy!” he would sing every single day.",
-            "start": 23.56,
-            "end": 27.34
+            "start": 26.96,
+            "end": 30.51
           },
           {
             "text": "Autumn was coming, and the wind blew cold.",
-            "start": 28.26,
-            "end": 30.72
+            "start": 31.16,
+            "end": 34.05
           },
           {
             "text": "“Whoooosh!”",
-            "start": 31.64,
-            "end": 32.17
+            "start": 34.6,
+            "end": 35.34
           },
           {
             "text": "All the animals were busy getting ready for winter.",
-            "start": 33.09,
-            "end": 35.66
+            "start": 36.04,
+            "end": 38.78
           },
           {
             "text": "Sammy was the busiest of all.",
-            "start": 36.58,
-            "end": 38.31
+            "start": 39.33,
+            "end": 41.34
           },
           {
             "text": "He ran up and down the trees, collecting hundreds of acorns.",
-            "start": 39.23,
-            "end": 42.82
+            "start": 41.89,
+            "end": 45.87
           },
           {
             "text": "“I must hide them in {secret places},” Sammy whispered to himself.",
-            "start": 43.74,
-            "end": 47.73
+            "start": 46.52,
+            "end": 51.01
           },
           {
             "text": "“So nobody can steal my {treasure}!”",
-            "start": 48.64,
-            "end": 50.57
+            "start": 51.61,
+            "end": 54.2
           },
           {
             "text": "So, Sammy dug a hole under a big gray rock and put fifty acorns inside.",
-            "start": 51.49,
-            "end": 56.2
+            "start": 54.85,
+            "end": 60.37
           },
           {
             "text": "Then, he dug another hole behind a tall {pine tree} and hid fifty more.",
-            "start": 57.11,
-            "end": 61.41
+            "start": 60.95,
+            "end": 65.76
           },
           {
             "text": "He hid acorns inside an old boot, under a pile of yellow leaves, and even inside a {hollow log}!",
-            "start": 62.33,
-            "end": 67.94
+            "start": 66.34,
+            "end": 73.25
           }
         ]
       },
@@ -113,128 +113,128 @@ window.STORIES_DATA = [
         "sentences": [
           {
             "text": "When he finished, Sammy smiled {proudly}.",
-            "start": 0.1,
-            "end": 2.51
+            "start": 0.0,
+            "end": 2.85
           },
           {
             "text": "“I am the smartest squirrel in the forest!” he {boasted}.",
-            "start": 3.43,
-            "end": 6.57
+            "start": 3.4,
+            "end": 6.44
           },
           {
             "text": "Soon, winter arrived.",
-            "start": 7.49,
-            "end": 9.06
+            "start": 7.14,
+            "end": 8.66
           },
           {
             "text": "Snow fell softly, covering the entire forest in a thick white {blanket}.",
-            "start": 9.97,
-            "end": 14.55
+            "start": 9.26,
+            "end": 14.72
           },
           {
             "text": "One morning, Sammy woke up.",
-            "start": 15.47,
-            "end": 17.37
+            "start": 15.37,
+            "end": 17.36
           },
           {
             "text": "“Grrrrr!”",
-            "start": 18.28,
-            "end": 19.3
+            "start": 17.91,
+            "end": 19.14
           },
           {
             "text": "His tummy was {rumbling} loudly.",
-            "start": 20.21,
-            "end": 22.07
+            "start": 19.69,
+            "end": 22.31
           },
           {
             "text": "“Time for breakfast!” he cheered, and jumped out of his warm bed.",
-            "start": 22.99,
-            "end": 26.74
+            "start": 22.86,
+            "end": 26.52
           },
           {
             "text": "Sammy ran to the big gray rock.",
-            "start": 27.66,
-            "end": 29.56
+            "start": 27.17,
+            "end": 29.25
           },
           {
             "text": "He dug, and dug, and dug.",
-            "start": 30.48,
-            "end": 32.7
+            "start": 29.75,
+            "end": 31.77
           },
           {
             "text": "Nothing!",
-            "start": 33.62,
-            "end": 34.26
+            "start": 32.42,
+            "end": 33.15
           },
           {
             "text": "Not even one acorn!",
-            "start": 35.17,
-            "end": 36.52
+            "start": 33.9,
+            "end": 35.86
           },
           {
             "text": "“What? Where did they go?”",
-            "start": 37.43,
-            "end": 39.84
+            "start": 36.56,
+            "end": 38.31
           },
           {
             "text": "He hurried to the tall pine tree and dug again.",
-            "start": 40.76,
-            "end": 43.31
+            "start": 38.96,
+            "end": 41.72
           },
           {
             "text": "Still nothing!",
-            "start": 44.23,
-            "end": 45.19
+            "start": 42.27,
+            "end": 43.31
           },
           {
             "text": "He checked the old boot—{empty}!",
-            "start": 46.1,
-            "end": 48.02
+            "start": 44.06,
+            "end": 46.25
           },
           {
             "text": "He checked the hollow log—just a sleepy {beetle}!",
-            "start": 48.94,
-            "end": 51.81
+            "start": 46.9,
+            "end": 49.84
           },
           {
             "text": "“Hey, close the door! It’s cold!”",
-            "start": 52.73,
-            "end": 55.92
+            "start": 50.44,
+            "end": 52.96
           },
           {
             "text": "Poor Sammy sat in the snow and started to cry.",
-            "start": 56.84,
-            "end": 59.59
+            "start": 53.71,
+            "end": 57.17
           },
           {
             "text": "“Boo-hoo! I forgot where I hid my food! I’m going to {starve}!”",
-            "start": 60.51,
-            "end": 65.8
+            "start": 57.77,
+            "end": 62.42
           },
           {
             "text": "Just then, a {wise} old owl landed on a branch above him.",
-            "start": 66.72,
-            "end": 69.83
+            "start": 63.22,
+            "end": 67.63
           },
           {
             "text": "“Hoo-hoo! Why are you crying, little Sammy?” asked the owl.",
-            "start": 70.74,
-            "end": 75.41
+            "start": 68.23,
+            "end": 72.12
           },
           {
             "text": "Sammy sniffled and explained his problem.",
-            "start": 76.33,
-            "end": 78.64
+            "start": 72.77,
+            "end": 75.72
           },
           {
             "text": "The old owl {chuckled} kindly.",
-            "start": 79.56,
-            "end": 81.21
+            "start": 76.32,
+            "end": 78.43
           },
           {
             "text": "“Don’t worry, Sammy. Come with me. Look closely at the snow.”",
-            "start": 82.13,
-            "end": 87.63
+            "start": 78.98,
+            "end": 83.51
           }
         ]
       },
@@ -249,63 +249,63 @@ window.STORIES_DATA = [
         "sentences": [
           {
             "text": "Sammy {wiped} his tears and looked around.",
-            "start": 0.1,
-            "end": 2.35
+            "start": 0.0,
+            "end": 2.91
           },
           {
             "text": "Suddenly, he noticed tiny green {sprouts} {poking} through the white snow—near the gray rock, behind the pine tree, and all across the forest!",
-            "start": 3.27,
-            "end": 12.07
+            "start": 3.49,
+            "end": 13.32
           },
           {
             "text": "“What are those?” Sammy {gasped}.",
-            "start": 12.99,
-            "end": 15.89
+            "start": 13.97,
+            "end": 16.33
           },
           {
             "text": "“Those are baby {oak trees}!” the owl smiled.",
-            "start": 16.81,
-            "end": 19.41
+            "start": 16.98,
+            "end": 19.74
           },
           {
             "text": "“Because you forgot where you hid your acorns, they grew into trees.",
-            "start": 20.33,
-            "end": 23.98
+            "start": 20.39,
+            "end": 24.73
           },
           {
             "text": "Soon, this forest will have more acorns than you can ever eat!”",
-            "start": 24.89,
-            "end": 28.59
+            "start": 25.33,
+            "end": 30.43
           },
           {
             "text": "Sammy’s eyes grew wide with joy.",
-            "start": 29.51,
-            "end": 31.4
+            "start": 31.18,
+            "end": 33.77
           },
           {
             "text": "And for that winter, the owl and his forest friends happily shared their food with him.",
-            "start": 32.31,
-            "end": 36.97
+            "start": 34.37,
+            "end": 39.76
           },
           {
             "text": "Dear friends, sometimes we make silly {mistakes}, and things don’t go as planned.",
-            "start": 37.89,
-            "end": 42.49
+            "start": 40.66,
+            "end": 45.75
           },
           {
             "text": "Just like Sammy, we might feel worried or upset.",
-            "start": 43.4,
-            "end": 46.33
+            "start": 46.45,
+            "end": 50.15
           },
           {
             "text": "But remember: every mistake can plant a seed for something {wonderful} in the {future}!",
-            "start": 47.25,
-            "end": 51.89
+            "start": 50.85,
+            "end": 55.98
           },
           {
             "text": "Thank you very much for listening.",
-            "start": 52.81,
-            "end": 54.53
+            "start": 56.83,
+            "end": 58.46
           }
         ]
       }
